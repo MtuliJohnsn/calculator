@@ -4,12 +4,14 @@
   "assets": {
     "directory": ".",
     "html_handling": "none",
-    "not_found_handling": "none"
+    "not_found_handling": "none",
+    "binding": "ASSETS"
   },
   "routes": [
     {
       "pattern": "calculator.habari.uk",
       "custom_domain": true
     }
-  ]
+  ],
+  "main": "worker.mjs"
 }
