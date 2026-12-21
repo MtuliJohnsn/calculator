@@ -21,7 +21,19 @@
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="nav-wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>Habari<span class="brand-name-sub"> Calculators</span></span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="about.html">About</a><a href="contact.html" aria-current="page">Contact</a></nav></div></header>
 <main id="main" class="container">
-<article class="card guide"><h1>Contact us</h1><p>Have a suggestion for a new calculator, spotted a bug or want to get in touch? Email us directly at <a href="mailto:support@habari.uk">support@habari.uk</a>.</p><p>Clicking the link opens your email application. Nothing is sent automatically. Please include the calculator name and a description of the issue; do not send sensitive personal or financial information.</p></article>
+<section class="page-heading"><h1>Contact us</h1><p>Questions, calculator suggestions or feedback? We'd love to hear from you.</p></section>
+<div class="calc-layout">
+<section class="card calculator-input"><h2>Write a message</h2>
+<form action="mailto:support@habari.uk" method="post" enctype="text/plain">
+<div class="grid"><div class="field"><label for="contact-name">Your name</label><input id="contact-name" name="Name" autocomplete="name" required maxlength="100"></div>
+<div class="field"><label for="contact-email">Email address</label><input id="contact-email" name="Email" type="email" autocomplete="email" required maxlength="254"></div></div>
+<div class="field"><label for="contact-subject">Subject</label><input id="contact-subject" name="Subject" required maxlength="150" placeholder="Calculator suggestion or question"></div>
+<div class="field"><label for="contact-message">Message</label><textarea id="contact-message" name="Message" rows="7" required maxlength="3000" placeholder="Tell us how we can help"></textarea></div>
+<p class="notice" id="contact-note">This form opens your email application with your message. Review it and press Send there. Do not include sensitive personal or financial information.</p>
+<div class="actions"><button class="btn-calc" type="submit" aria-describedby="contact-note">Open email draft</button><button class="btn-reset" type="reset">Clear</button></div>
+</form></section>
+<aside class="card"><h2>Get in touch</h2><p>Email us directly at <a href="mailto:support@habari.uk">support@habari.uk</a>.</p><h3>How we can help</h3><ul><li>Suggest a new calculator</li><li>Report a calculation or website issue</li><li>Share feedback or ask a general question</li></ul><p>For bug reports, include the calculator name and steps to reproduce the issue.</p></aside>
+</div>
 </main>
 <footer><nav aria-label="Footer navigation"><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html" aria-current="page">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav><p>© 2026 Habari Calculators. All rights reserved.</p></footer>
 </body>
