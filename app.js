@@ -1,5 +1,19 @@
 (function () {
   "use strict";
+  const topButton = document.createElement("button");
+  topButton.type = "button";
+  topButton.className = "back-to-top";
+  topButton.setAttribute("aria-label", "Back to top");
+  topButton.title = "Back to top";
+  topButton.textContent = "↑";
+  topButton.hidden = true;
+  document.body.append(topButton);
+  const updateTop = () => { topButton.hidden = window.scrollY < 320; };
+  window.addEventListener("scroll", updateTop, {passive:true});
+  topButton.addEventListener("click", () => {
+    window.scrollTo({top:0, behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
+  });
+  updateTop();
   const usd = new Intl.NumberFormat("en-US", {style:"currency",currency:"USD"});
   const num = new Intl.NumberFormat("en-US", {maximumFractionDigits:2});
   const format = (value, type) => {
