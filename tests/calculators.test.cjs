@@ -99,3 +99,10 @@ test('salary supports optional overtime and validates combined hours',()=>{
  assert.throws(()=>c.salary({rate:25,hours:168,weeks:52,overtimeHours:1}));
  assert.throws(()=>c.salary({rate:25,hours:40,weeks:52,overtimeHours:5,overtimeMultiplier:0}));
 });
+
+test('salary optional effective tax includes overtime and respects paid weeks',()=>{
+ const v=c.salary({rate:25,hours:40,weeks:50,overtimeHours:5,taxRate:20});
+ assert.equal(v.netWeekly,950);assert.equal(v.netBiweekly,1900);assert.equal(v.netAnnual,47500);assert.equal(v.taxAnnual,11875);
+ assert.equal(c.salary({rate:25,hours:40,weeks:52}).netAnnual,52000);
+ assert.throws(()=>c.salary({rate:25,hours:40,weeks:52,taxRate:101}));
+});

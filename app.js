@@ -45,7 +45,7 @@
     copy.addEventListener("click", async () => {
       if (result.hidden) return;
       const version = revision;
-      const lines = [...result.querySelectorAll("dl > div")].map(row =>
+      const lines = [...result.querySelectorAll("dl > div:not([hidden])")].map(row =>
         row.querySelector("dt").textContent + ": " + row.querySelector("dd").textContent);
       const tipNote = result.querySelector("[data-tip-note]");
       if (tipNote) lines.push(tipNote.textContent);
@@ -83,12 +83,13 @@
       try {
         const values = {};
         form.querySelectorAll("input[name]").forEach(input => {
-          values[input.name] = input.type === "number" ? input.valueAsNumber : input.value;
+          values[input.name] = input.type === "number" ? (input.name === "taxRate" && input.value === "" ? 0 : input.valueAsNumber) : input.value;
         });
         const computed = HabariCalculators[form.dataset.calculator](values);
         const rows = [...result.querySelectorAll("[data-key]")];
         const formatted = rows.map(row => format(computed[row.dataset.key],row.dataset.format));
         rows.forEach((row,i) => { row.textContent = formatted[i]; });
+        result.querySelectorAll("[data-tax-result]").forEach(row => { row.hidden = !(values.taxRate > 0); });
         const tipNote = result.querySelector("[data-tip-note]");
         if (tipNote) tipNote.textContent = computed.extra
           ? computed.extra + (computed.extra === 1 ? " person pays " : " people pay ") + usd.format(computed.highShare) + " each; everyone else pays " + usd.format(computed.share) + "."

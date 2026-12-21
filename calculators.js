@@ -58,7 +58,9 @@
       if (hours + overtimeHours > 168) throw new Error("Regular and overtime hours together cannot exceed 168 per week.");
       const overtimeWeekly = rate*overtimeHours*multiplier;
       const weekly = rate*hours + overtimeWeekly, annual = weekly*weeks;
-      return {annual,monthly:annual/12,biweekly:weekly*2,weekly,overtimeWeekly,overtimeAnnual:overtimeWeekly*weeks};
+      const taxRate = number(v.taxRate ?? 0,"Estimated tax rate",0,100)/100;
+      const taxAnnual = annual*taxRate, netWeekly = weekly*(1-taxRate), netAnnual = annual-taxAnnual;
+      return {annual,monthly:annual/12,biweekly:weekly*2,weekly,overtimeWeekly,overtimeAnnual:overtimeWeekly*weeks,taxAnnual,netAnnual,netMonthly:netAnnual/12,netBiweekly:netWeekly*2,netWeekly};
     },
     credit(v) {
       const principal = money(v.balance), r = percent(v.apr,"APR")/12, pay = positive(v.payment,"Monthly payment");

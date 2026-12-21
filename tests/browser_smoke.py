@@ -74,6 +74,10 @@ try:
         page.locator('#overtimeHours').fill('5')
         page.locator('form button[type=submit]').click()
         assert page.locator('[data-key="annual"]').inner_text()=='$61,750.00'
+        assert not page.locator('[data-key="netAnnual"]').is_visible()
+        page.locator('#taxRate').fill('20')
+        page.locator('form button[type=submit]').click()
+        assert page.locator('[data-key="netAnnual"]').inner_text()=='$49,400.00'
         page.goto(base+'mortgage-calculator.html')
         if os.environ.get('SCREENSHOT_DIR'):
             page.screenshot(path=str(Path(os.environ['SCREENSHOT_DIR'])/'mortgage.png'),full_page=True)
