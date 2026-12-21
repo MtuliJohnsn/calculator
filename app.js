@@ -127,7 +127,7 @@
       if (event.key === "Escape") { clearSearch(); search.focus(); }
     });
     document.getElementById("clear-search").addEventListener("click", () => { clearSearch(); search.focus(); });
-    document.querySelectorAll(".categories a").forEach(link => link.addEventListener("click", clearSearch));
+    document.querySelectorAll(".categories a, .main-nav a[href*=\"#\"]").forEach(link => link.addEventListener("click", clearSearch));
     filter();
   }
 })();
@@ -148,5 +148,28 @@
    if(response.ok && result.success === true) form.reset();
   } catch { status.textContent = "Unable to send your message. Please try again or email support@habari.uk."; }
   finally {button.disabled = false;button.textContent = "Send message";}
+ });
+})();
+
+;(() => {
+ const search = document.getElementById("tool-search");
+ if (!search) return;
+ const cards = [...document.querySelectorAll(".tool-card")];
+ const panel = document.getElementById("popular-tools");
+ if (panel) {
+  const list = panel.querySelector(".popular-links");
+  for (const path of ["mortgage-calculator.html","loan-calculator.html","percentage-calculator.html","age-calculator.html"]) {
+   const card = cards.find(c => c.getAttribute("href") === path);
+   if (!card) continue;
+   const link = document.createElement("a");
+   link.href = path; link.textContent = card.querySelector("h3").textContent;
+   list.append(link);
+  }
+  panel.hidden = !list.children.length;
+ }
+ document.addEventListener("keydown", event => {
+  if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !event.target.closest("input,textarea,select,[contenteditable]")) {
+   event.preventDefault(); search.focus();
+  }
  });
 })();
