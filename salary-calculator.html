@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Hourly to Salary Paycheck Calculator | Habari Calculators</title>
+  <meta name="description" content="Convert an hourly wage into weekly, biweekly, monthly, and annual gross salary based on your weekly hours and paid weeks per year." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <div class="nav-wrap">
+    <a href="index.html" class="brand">Habari Calculators</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="freelance-rate.html">Freelance Rate</a>
+      <a href="mortgage-calculator.html">Mortgage</a>
+      <a href="salary-calculator.html" class="active">Salary</a>
+      <a href="credit-card-payoff.html">Debt Payoff</a>
+      <a href="bmi-calculator.html">BMI</a>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <div class="card">
+    <h1>Hourly to Salary Paycheck Calculator</h1>
+    <p>Convert any hourly wage into equivalent weekly, biweekly, monthly, and yearly gross income.</p>
+    <div class="grid">
+      <div class="field"><label>Hourly Wage ($)</label><input type="number" id="sal-hourly" step="0.25" value="25.00" /></div>
+      <div class="field"><label>Hours Worked Per Week</label><input type="number" id="sal-hours" value="40" /></div>
+      <div class="field"><label>Paid Weeks Per Year</label><input type="number" id="sal-weeks" value="52" /></div>
+    </div>
+    <button class="btn-calc" onclick="calcSalary()">Convert Hourly to Salary</button>
+    <div id="sal-result" class="result-box"></div>
+  </div>
+
+  <div class="card">
+    <h2>How to Convert Hourly Pay to Annual Salary</h2>
+    <p>When comparing an hourly job offer against a salaried position, multiply your hourly rate by your weekly hours and the number of paid weeks per year (typically <strong>52 weeks</strong> if you receive paid time off, or <strong>50 weeks</strong> if you take two weeks of unpaid vacation).</p>
+    <h3>Quick Conversion Benchmarks (40 Hours/Week × 52 Weeks)</h3>
+    <ul>
+      <li><strong>$15.00 / hour</strong> = $600/week = <strong>$31,200 / year</strong></li>
+      <li><strong>$20.00 / hour</strong> = $800/week = <strong>$41,600 / year</strong></li>
+      <li><strong>$25.00 / hour</strong> = $1,000/week = <strong>$52,000 / year</strong></li>
+      <li><strong>$35.00 / hour</strong> = $1,400/week = <strong>$72,800 / year</strong></li>
+    </ul>
+  </div>
+</div>
+
+<footer>
+  <p><a href="index.html">Home</a> | <a href="about.html">About Us</a> | <a href="privacy.html">Privacy Policy</a> | <a href="contact.html">Contact</a></p>
+  <p>&copy; 2026 Habari Calculators (calc.habari.uk). All rights reserved.</p>
+</footer>
+
+<script>
+function calcSalary() {
+  const rate = parseFloat(document.getElementById('sal-hourly').value) || 0;
+  const hrs = parseFloat(document.getElementById('sal-hours').value) || 0;
+  const wks = parseFloat(document.getElementById('sal-weeks').value) || 52;
+
+  const weekly = rate * hrs;
+  const biweekly = weekly * 2;
+  const annual = weekly * wks;
+  const monthly = annual / 12;
+
+  const box = document.getElementById('sal-result');
+  box.style.display = 'block';
+  box.innerHTML = `<h3>Annual Gross Salary: $${annual.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} / yr</h3>
+    <p>Monthly: <strong>$${monthly.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong> | Biweekly: <strong>$${biweekly.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong> | Weekly: <strong>$${weekly.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></p>`;
+}
+</script>
+</body>
+</html>
