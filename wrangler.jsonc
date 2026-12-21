@@ -5,7 +5,8 @@
     "directory": ".",
     "html_handling": "none",
     "not_found_handling": "none",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+    "run_worker_first": true
   },
   "routes": [
     {
