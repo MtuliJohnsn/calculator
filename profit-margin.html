@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Profit Margin & Markup Calculator | SmartMoney Tools</title>
+  <meta name="description" content="Calculate net profit, gross profit margin percentage, and markup percentage on cost for e-commerce and retail products." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <div class="nav-wrap">
+    <a href="index.html" class="brand">SmartMoney Tools</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="freelance-rate.html">Freelance Rate</a>
+      <a href="loan-calculator.html">Loan Payment</a>
+      <a href="compound-interest.html">Compound Interest</a>
+      <a href="profit-margin.html" class="active">Profit Margin</a>
+      <a href="discount-calculator.html">Discount &amp; Tax</a>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <div class="card">
+    <h1>Profit Margin &amp; Markup Calculator</h1>
+    <p>Enter your item cost and retail selling price to calculate your exact dollar profit, gross margin, and markup percentage.</p>
+    <div class="grid">
+      <div class="field"><label>Total Item Cost ($)</label><input type="number" id="pm-cost" step="0.01" value="25" /></div>
+      <div class="field"><label>Selling Price ($)</label><input type="number" id="pm-price" step="0.01" value="60" /></div>
+    </div>
+    <button class="btn-calc" onclick="calcMargin()">Calculate Profit Margin</button>
+    <div id="pm-result" class="result-box"></div>
+  </div>
+
+  <div class="card">
+    <h2>Profit Margin vs. Markup: What Is the Difference?</h2>
+    <p>Confusing profit margin with markup is one of the most common pricing errors in retail, e-commerce, and restaurant businesses. Both use your dollar profit, but they divide it by different numbers:</p>
+    <ul>
+      <li><strong>Gross Profit Margin (%):</strong> Shows what percentage of your final selling price is profit. Formula: <code>(Price – Cost) ÷ Price × 100</code>.</li>
+      <li><strong>Markup (%):</strong> Shows how much you raised the price above your wholesale cost. Formula: <code>(Price – Cost) ÷ Cost × 100</code>.</li>
+    </ul>
+    <h3>Example</h3>
+    <p>If an item costs <strong>$25</strong> to produce and you sell it for <strong>$60</strong>, you earn <strong>$35</strong> in gross profit. Your <strong>markup is 140%</strong> ($35 ÷ $25), while your <strong>profit margin is 58.3%</strong> ($35 ÷ $60). Note that profit margin can never exceed 100%, whereas markup can be 200%, 500%, or higher.</p>
+  </div>
+</div>
+
+<footer>
+  <p><a href="index.html">Home</a> | <a href="about.html">About Us</a> | <a href="privacy.html">Privacy Policy</a> | <a href="contact.html">Contact</a></p>
+  <p>&copy; 2026 SmartMoney Tools. All rights reserved.</p>
+</footer>
+
+<script>
+function calcMargin() {
+  const cost = parseFloat(document.getElementById('pm-cost').value) || 0;
+  const price = parseFloat(document.getElementById('pm-price').value) || 0;
+  const profit = price - cost;
+  const margin = price > 0 ? (profit / price) * 100 : 0;
+  const markup = cost > 0 ? (profit / cost) * 100 : 0;
+
+  const box = document.getElementById('pm-result');
+  box.style.display = 'block';
+  box.innerHTML = `<h3>Net Profit: $${profit.toFixed(2)} (${margin.toFixed(1)}% Profit Margin)</h3>
+    <p>Your markup on cost is <strong>${markup.toFixed(1)}%</strong>.</p>`;
+}
+</script>
+</body>
+</html>
