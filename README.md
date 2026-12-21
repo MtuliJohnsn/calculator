@@ -11,11 +11,11 @@ From this directory, run `python3 -m http.server 8000` and open
 
 ## Test
 
-- `node --test tests/calculators.test.cjs`
+- `node --test tests/calculators.test.cjs tests/worker.test.mjs`
 - `python3 tests/site_test.py`
 
 For optional browser smoke tests, install Playwright (`python3 -m pip install playwright==1.62.0`), install Chromium (`python3 -m playwright install chromium`), then run `python3 tests/browser_smoke.py`. The test-only GitHub Actions workflow runs the calculation, static and browser tests. It does not deploy.
-The pure engine lives in `calculators.js`, form bindings/search in `app.js`, and
+The pure engine lives in `calculators.js`, form bindings, keyword search and local clipboard copying in `app.js`, and
 the pages are static HTML. All calculators have explanations and related tools.
 
 ## Hosting and SEO

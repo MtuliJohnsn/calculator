@@ -12,19 +12,19 @@
 <meta property="og:url" content="https://calculator.habari.uk/loan-calculator.html">
 <meta property="og:site_name" content="Habari Calculators">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261220">
 <script src="calculators.js" defer></script>
-<script src="app.js" defer></script>
+<script src="app.js?v=20261220" defer></script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="nav-wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">＋</span>Habari Calculators</a><nav aria-label="Main navigation"><a href="index.html">Calculators</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav></div></header>
+<header><div class="nav-wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>Habari<span class="brand-name-sub"> Calculators</span></span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav></div></header>
 <main id="main" class="container">
-<p class="breadcrumb"><a href="index.html">All calculators</a> / Money</p>
+<p class="breadcrumb"><a href="index.html">Home</a> / Money</p>
 <div class="page-heading"><h1>Loan payment calculator</h1><p>Estimate monthly installments, total repayment and interest on fixed-rate loans.</p></div>
 <div class="calc-layout">
-<section class="card"><h2>Enter your values</h2>
+<section class="card calculator-input"><h2>Enter your values</h2>
 <form data-calculator="loan">
 <div class="grid"><div class="field"><label for="principal">Loan amount ($)</label><input id="principal" name="principal" type="number" value="20000" required min="0" max="1000000000000.0" step="any" inputmode="decimal"></div><div class="field"><label for="rate">Annual interest rate (%)</label><input id="rate" name="rate" type="number" value="6.5" required min="0" max="100" step="any" inputmode="decimal"></div><div class="field"><label for="years">Loan term (years)</label><input id="years" name="years" type="number" value="5" required min="0.08333333333333333" max="100" step="any" inputmode="decimal"></div></div>
 <div class="actions"><button type="submit" class="btn-calc">Calculate</button><button type="reset" class="btn-reset">Reset</button></div>
@@ -32,7 +32,7 @@
 </form><noscript><p>Enable JavaScript to use this calculator. The method is explained below.</p></noscript></section>
 <section class="card result-panel" aria-labelledby="results-heading"><h2 id="results-heading">Your estimate</h2>
 <div id="result" role="status" aria-live="polite" aria-atomic="true" hidden><dl><div class="primary-result"><dt>Monthly payment</dt><dd data-key="monthly" data-format="money">—</dd></div><div class="metric"><dt>Total repayment</dt><dd data-key="total" data-format="money">—</dd></div><div class="metric"><dt>Total interest</dt><dd data-key="interest" data-format="money">—</dd></div></dl></div>
-<p class="notice">Assumes fixed monthly payments, whole-month terms and no extra fees. Enter the interest rate, not an APR that includes fees.</p></section>
+<p class="result-placeholder" hidden>Enter valid values and select Calculate to see your results.</p><p class="notice">Assumes fixed monthly payments, whole-month terms and no extra fees. Enter the interest rate, not an APR that includes fees.</p></section>
 </div>
 <article class="card guide"><h2>How Fixed-Rate Loan Payments Are Calculated</h2>
     <p>Most personal loans, auto loans, and fixed-rate business loans use standard amortization. Each monthly payment covers that month's accrued interest first, with the remaining portion reducing your principal balance.</p>

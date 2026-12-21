@@ -71,6 +71,17 @@ class SiteTest(unittest.TestCase):
         self.assertIn('!/favicon.svg',(ROOT/'.assetsignore').read_text().splitlines())
         for name,p in PAGES.items():
             self.assertIn('favicon.svg',p.links,name)
+    def test_navigation_and_result_feedback(self):
+        for name,p in PAGES.items():
+            html=(ROOT/name).read_text()
+            header=html.split('<header>',1)[1].split('</header>',1)[0]
+            footer=html.split('<footer>',1)[1].split('</footer>',1)[0]
+            self.assertNotIn('https://habari.uk',header,name)
+            self.assertEqual(footer.count('href="https://habari.uk"'),1,name)
+            self.assertNotIn('>All calculators</a>',html,name)
+            if p.forms:
+                self.assertIn('class="result-placeholder"',html,name)
+                self.assertIn('class="card calculator-input"',html,name)
     def test_worker_static_assets_configuration(self):
         import json
         config=json.loads((ROOT/'wrangler.jsonc').read_text())

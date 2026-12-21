@@ -18,7 +18,7 @@ try:
         options={'headless':True}
         if os.environ.get('CHROMIUM_PATH'):options['executable_path']=os.environ['CHROMIUM_PATH']
         browser=p.chromium.launch(**options)
-        page=browser.new_page(viewport={'width':1440,'height':960})
+        page=browser.new_page(viewport={'width':1440,'height':960}, permissions=['clipboard-read','clipboard-write'])
         errors=[]
         page.on('pageerror',lambda error:errors.append(str(error)))
         page.goto(base)
@@ -29,17 +29,40 @@ try:
         assert page.locator('.tool-card:visible').count()==1
         page.locator('#clear-search').click()
         assert page.locator('.tool-card:visible').count()==16
+        page.locator('#tool-search').fill('paycheck')
+        assert page.locator('.tool-card:visible').count()==1
+        page.locator('#tool-search').press('Escape')
+        assert page.locator('.tool-card:visible').count()==16
+        page.locator('#tool-search').fill('no-match-1234')
+        assert page.locator('.tool-card:visible').count()==0
+        page.locator('.categories a[href="#business"]').click()
+        assert page.locator('.tool-card:visible').count()==16
+        page.evaluate('window.scrollTo(0, 600)')
+        page.locator('.back-to-top').wait_for(state='visible')
+        page.locator('.back-to-top').click()
+        page.wait_for_function('window.scrollY === 0')
+        assert page.locator('header a[href="https://habari.uk"]').count()==0
+        assert page.locator('footer a[href="https://habari.uk"]').count()==1
         if os.environ.get('SCREENSHOT_DIR'):
             page.screenshot(path=str(Path(os.environ['SCREENSHOT_DIR'])/'home.png'),full_page=True)
         for path in paths+['discount-calculator.htm']:
             assert page.goto(base+path).status==200,path
             assert page.locator('#result').is_visible(),path
             assert '—' not in page.locator('#result').inner_text(),path
+            assert page.locator('.copy-result').is_visible(),path
+            page.locator('.copy-result').click()
+            page.locator('.copy-status').wait_for(state='visible')
+            assert page.locator('.copy-status').inner_text()=='Results copied.',path
+            copied=page.evaluate('navigator.clipboard.readText()')
+            assert page.locator('h1').inner_text() in copied,path
+            assert page.locator('.primary-result dd').inner_text() in copied,path
             assert page.locator('form button[type=submit]').is_visible(),path
             first=page.locator('form input').first
             initial=first.input_value()
             first.fill('')
             assert not page.locator('#result').is_visible(),path
+            assert not page.locator('.copy-result').is_visible(),path
+            assert page.locator('.result-placeholder').is_visible(),path
             page.locator('form button[type=submit]').click()
             assert not page.locator('#result').is_visible(),path
             first.fill(initial)
@@ -63,6 +86,6 @@ try:
             page.screenshot(path=str(Path(os.environ['SCREENSHOT_DIR'])/'mobile.png'),full_page=True)
         assert not errors,errors
         browser.close()
-        print('Browser smoke passed: 16 calculators + legacy discount URL, search, calculate/reset/validation, mobile overflow, no JS errors.')
+        print('Browser smoke passed: 16 calculators + legacy discount URL, search, calculate/reset/validation, copy results, keyboard search, scroll-to-top, mobile overflow, no JS errors.')
 finally:
     server.shutdown()

@@ -30,12 +30,53 @@
   document.querySelectorAll("form[data-calculator]").forEach(form => {
     const result = document.getElementById("result");
     const error = document.getElementById("error");
+    const placeholder = result.parentElement.querySelector(".result-placeholder");
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "copy-result";
+    copy.textContent = "Copy results";
+    copy.hidden = true;
+    const copyStatus = document.createElement("p");
+    copyStatus.className = "copy-status";
+    copyStatus.setAttribute("role", "status");
+    copyStatus.hidden = true;
+    result.after(copy, copyStatus);
+    let revision = 0;
+    copy.addEventListener("click", async () => {
+      if (result.hidden) return;
+      const version = revision;
+      const lines = [...result.querySelectorAll("dl > div")].map(row =>
+        row.querySelector("dt").textContent + ": " + row.querySelector("dd").textContent);
+      const tipNote = result.querySelector("[data-tip-note]");
+      if (tipNote) lines.push(tipNote.textContent);
+      const content = [document.querySelector("h1").textContent, ...lines].join("\n");
+      let message;
+      try {
+        await navigator.clipboard.writeText(content);
+        message = "Results copied.";
+      } catch {
+        message = "Could not copy automatically. Select and copy the results instead.";
+      }
+      if (version === revision) {
+        copyStatus.textContent = message;
+        copyStatus.hidden = false;
+      }
+    });
     const today = form.querySelector("[data-today]");
     if (today) {
       const d = new Date(), pad = n => String(n).padStart(2,"0");
       today.value = today.defaultValue = d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
     }
-    const clear = () => { result.hidden = true; error.hidden = true; error.textContent = ""; };
+    const clear = () => {
+      revision++;
+      result.hidden = true;
+      placeholder.hidden = false;
+      copy.hidden = true;
+      copyStatus.hidden = true;
+      copyStatus.textContent = "";
+      error.hidden = true;
+      error.textContent = "";
+    };
     const calculate = () => {
       clear();
       if (!form.checkValidity()) return;
@@ -53,6 +94,8 @@
           ? computed.extra + (computed.extra === 1 ? " person pays " : " people pay ") + usd.format(computed.highShare) + " each; everyone else pays " + usd.format(computed.share) + "."
           : "Everyone pays " + usd.format(computed.share) + ".";
         result.hidden = false;
+        copy.hidden = false;
+        placeholder.hidden = true;
       } catch (err) {
         error.textContent = err.message;
         error.hidden = false;
@@ -72,14 +115,19 @@
       const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
       let visible = 0;
       cards.forEach(card => {
-        card.hidden = !words.every(word => card.textContent.toLowerCase().includes(word));
+        card.hidden = !words.every(word => (card.querySelector("h3").textContent + " " + card.querySelector("p").textContent + " " + (card.dataset.keywords || "")).toLowerCase().includes(word));
         if (!card.hidden) visible++;
       });
       groups.forEach(group => { group.hidden = !group.querySelector(".tool-card:not([hidden])"); });
       status.textContent = visible === 0 ? "No matching calculators. Try a different search." : visible+" calculator"+(visible===1?"":"s")+" available.";
     };
+    const clearSearch = () => { search.value = ""; filter(); };
     search.addEventListener("input",filter);
-    document.getElementById("clear-search").addEventListener("click",()=>{search.value="";filter();search.focus();});
+    search.addEventListener("keydown", event => {
+      if (event.key === "Escape") { clearSearch(); search.focus(); }
+    });
+    document.getElementById("clear-search").addEventListener("click", () => { clearSearch(); search.focus(); });
+    document.querySelectorAll(".categories a").forEach(link => link.addEventListener("click", clearSearch));
     filter();
   }
 })();

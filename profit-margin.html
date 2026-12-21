@@ -12,19 +12,19 @@
 <meta property="og:url" content="https://calculator.habari.uk/profit-margin.html">
 <meta property="og:site_name" content="Habari Calculators">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261220">
 <script src="calculators.js" defer></script>
-<script src="app.js" defer></script>
+<script src="app.js?v=20261220" defer></script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="nav-wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">＋</span>Habari Calculators</a><nav aria-label="Main navigation"><a href="index.html">Calculators</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav></div></header>
+<header><div class="nav-wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>Habari<span class="brand-name-sub"> Calculators</span></span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav></div></header>
 <main id="main" class="container">
-<p class="breadcrumb"><a href="index.html">All calculators</a> / Business</p>
+<p class="breadcrumb"><a href="index.html">Home</a> / Business</p>
 <div class="page-heading"><h1>Profit margin &amp; markup calculator</h1><p>Compare gross profit, margin on selling price and markup on item cost.</p></div>
 <div class="calc-layout">
-<section class="card"><h2>Enter your values</h2>
+<section class="card calculator-input"><h2>Enter your values</h2>
 <form data-calculator="profit">
 <div class="grid"><div class="field"><label for="cost">Total item cost ($)</label><input id="cost" name="cost" type="number" value="25" required min="0" max="1000000000000.0" step="any" inputmode="decimal"></div><div class="field"><label for="price">Selling price ($)</label><input id="price" name="price" type="number" value="60" required min="0" max="1000000000000.0" step="any" inputmode="decimal"></div></div>
 <div class="actions"><button type="submit" class="btn-calc">Calculate</button><button type="reset" class="btn-reset">Reset</button></div>
@@ -32,7 +32,7 @@
 </form><noscript><p>Enable JavaScript to use this calculator. The method is explained below.</p></noscript></section>
 <section class="card result-panel" aria-labelledby="results-heading"><h2 id="results-heading">Your estimate</h2>
 <div id="result" role="status" aria-live="polite" aria-atomic="true" hidden><dl><div class="primary-result"><dt>Gross profit or loss</dt><dd data-key="profit" data-format="money">—</dd></div><div class="metric"><dt>Gross margin</dt><dd data-key="margin" data-format="percent">—</dd></div><div class="metric"><dt>Markup on cost</dt><dd data-key="markup" data-format="percent">—</dd></div></dl></div>
-<p class="notice">Includes only costs entered here. A zero denominator produces an undefined percentage, not 0%.</p></section>
+<p class="result-placeholder" hidden>Enter valid values and select Calculate to see your results.</p><p class="notice">Includes only costs entered here. A zero denominator produces an undefined percentage, not 0%.</p></section>
 </div>
 <article class="card guide"><h2>Profit Margin vs. Markup: What Is the Difference?</h2>
     <p>Confusing profit margin with markup is one of the most common pricing errors in retail, e-commerce, and restaurant businesses. Both use your dollar profit, but they divide it by different numbers:</p>

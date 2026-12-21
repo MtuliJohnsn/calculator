@@ -12,19 +12,19 @@
 <meta property="og:url" content="https://calculator.habari.uk/mortgage-calculator.html">
 <meta property="og:site_name" content="Habari Calculators">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261220">
 <script src="calculators.js" defer></script>
-<script src="app.js" defer></script>
+<script src="app.js?v=20261220" defer></script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="nav-wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">＋</span>Habari Calculators</a><nav aria-label="Main navigation"><a href="index.html">Calculators</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav></div></header>
+<header><div class="nav-wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>Habari<span class="brand-name-sub"> Calculators</span></span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav></div></header>
 <main id="main" class="container">
-<p class="breadcrumb"><a href="index.html">All calculators</a> / Money</p>
+<p class="breadcrumb"><a href="index.html">Home</a> / Money</p>
 <div class="page-heading"><h1>Mortgage payment calculator</h1><p>Estimate monthly principal, interest, property tax, insurance, HOA and mortgage insurance costs.</p></div>
 <div class="calc-layout">
-<section class="card"><h2>Enter your values</h2>
+<section class="card calculator-input"><h2>Enter your values</h2>
 <form data-calculator="mortgage">
 <div class="grid"><div class="field"><label for="price">Home price ($)</label><input id="price" name="price" type="number" value="300000" required min="0.01" max="1000000000000.0" step="any" inputmode="decimal"></div><div class="field"><label for="down">Down payment ($)</label><input id="down" name="down" type="number" value="60000" required min="0" max="1000000000000.0" step="any" inputmode="decimal"></div><div class="field"><label for="rate">Annual interest rate (%)</label><input id="rate" name="rate" type="number" value="6.5" required min="0" max="100" step="any" inputmode="decimal"></div><div class="field"><label for="years">Loan term (years)</label><input id="years" name="years" type="number" value="30" required min="0.08333333333333333" max="100" step="any" inputmode="decimal"></div><div class="field"><label for="tax">Annual property tax ($)</label><input id="tax" name="tax" type="number" value="3600" required min="0" max="1000000000000.0" step="any" inputmode="decimal"></div><div class="field"><label for="insurance">Annual home insurance ($)</label><input id="insurance" name="insurance" type="number" value="1800" required min="0" max="1000000000000.0" step="any" inputmode="decimal"></div><div class="field"><label for="hoa">Monthly HOA fees ($)</label><input id="hoa" name="hoa" type="number" value="0" required min="0" max="1000000000000.0" step="any" inputmode="decimal"></div><div class="field"><label for="pmi">Monthly mortgage insurance ($)</label><input id="pmi" name="pmi" type="number" value="0" required min="0" max="1000000000000.0" step="any" inputmode="decimal"></div></div>
 <div class="actions"><button type="submit" class="btn-calc">Calculate</button><button type="reset" class="btn-reset">Reset</button></div>
@@ -32,7 +32,7 @@
 </form><noscript><p>Enable JavaScript to use this calculator. The method is explained below.</p></noscript></section>
 <section class="card result-panel" aria-labelledby="results-heading"><h2 id="results-heading">Your estimate</h2>
 <div id="result" role="status" aria-live="polite" aria-atomic="true" hidden><dl><div class="primary-result"><dt>Estimated monthly housing payment</dt><dd data-key="monthly" data-format="money">—</dd></div><div class="metric"><dt>Principal and interest</dt><dd data-key="pi" data-format="money">—</dd></div><div class="metric"><dt>Monthly property tax</dt><dd data-key="tax" data-format="money">—</dd></div><div class="metric"><dt>Monthly home insurance</dt><dd data-key="insurance" data-format="money">—</dd></div><div class="metric"><dt>Monthly HOA</dt><dd data-key="hoa" data-format="money">—</dd></div><div class="metric"><dt>Monthly mortgage insurance</dt><dd data-key="pmi" data-format="money">—</dd></div><div class="metric"><dt>Loan principal</dt><dd data-key="principal" data-format="money">—</dd></div><div class="metric"><dt>Lifetime loan interest</dt><dd data-key="interest" data-format="money">—</dd></div></dl></div>
-<p class="notice">Illustrative fixed-rate loan. Escrow costs and mortgage insurance can change; closing costs and maintenance are excluded.</p></section>
+<p class="result-placeholder" hidden>Enter valid values and select Calculate to see your results.</p><p class="notice">Illustrative fixed-rate loan. Escrow costs and mortgage insurance can change; closing costs and maintenance are excluded.</p></section>
 </div>
 <article class="card guide"><h2>How mortgage payments work</h2><p>Subtract the down payment from the purchase price to find the loan principal. A fixed-rate mortgage uses the same monthly amortization formula as the <a href="loan-calculator.html">loan calculator</a>. Property taxes and homeowners insurance are entered as annual amounts and divided by 12. Enter monthly HOA fees and mortgage insurance separately if applicable.</p><h3>Worked example</h3><p>A $300,000 home with $60,000 down has a $240,000 principal. At 6.5% over 30 years, principal and interest are about $1,517 per month. Add $300 property tax and $150 insurance for an estimated $1,967 monthly payment. A lender may calculate taxes, insurance and fees differently.</p></article>
 <section class="related"><h2>Related calculators</h2><ul><li><a href="loan-calculator.html">Loan payment calculator</a></li><li><a href="salary-calculator.html">Hourly to salary calculator</a></li><li><a href="credit-card-payoff.html">Credit card payoff calculator</a></li></ul></section>

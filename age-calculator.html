@@ -12,19 +12,19 @@
 <meta property="og:url" content="https://calculator.habari.uk/age-calculator.html">
 <meta property="og:site_name" content="Habari Calculators">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261220">
 <script src="calculators.js" defer></script>
-<script src="app.js" defer></script>
+<script src="app.js?v=20261220" defer></script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="nav-wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">＋</span>Habari Calculators</a><nav aria-label="Main navigation"><a href="index.html">Calculators</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav></div></header>
+<header><div class="nav-wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>Habari<span class="brand-name-sub"> Calculators</span></span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav></div></header>
 <main id="main" class="container">
-<p class="breadcrumb"><a href="index.html">All calculators</a> / Everyday</p>
+<p class="breadcrumb"><a href="index.html">Home</a> / Everyday</p>
 <div class="page-heading"><h1>Exact age calculator</h1><p>Calculate completed calendar years, months, days and total elapsed days between two dates.</p></div>
 <div class="calc-layout">
-<section class="card"><h2>Enter your values</h2>
+<section class="card calculator-input"><h2>Enter your values</h2>
 <form data-calculator="age">
 <div class="grid"><div class="field"><label for="birth">Date of birth</label><input id="birth" name="birth" type="date" value="1995-06-15" required></div><div class="field"><label for="target">Calculate age on</label><input id="target" name="target" type="date" value="" required data-today></div></div>
 <div class="actions"><button type="submit" class="btn-calc">Calculate</button><button type="reset" class="btn-reset">Reset</button></div>
@@ -32,7 +32,7 @@
 </form><noscript><p>Enable JavaScript to use this calculator. The method is explained below.</p></noscript></section>
 <section class="card result-panel" aria-labelledby="results-heading"><h2 id="results-heading">Your estimate</h2>
 <div id="result" role="status" aria-live="polite" aria-atomic="true" hidden><dl><div class="primary-result"><dt>Completed years</dt><dd data-key="years" data-format="number">—</dd></div><div class="metric"><dt>Additional months</dt><dd data-key="months" data-format="number">—</dd></div><div class="metric"><dt>Additional days</dt><dd data-key="days" data-format="number">—</dd></div><div class="metric"><dt>Total elapsed days</dt><dd data-key="totalDays" data-format="number">—</dd></div></dl></div>
-<p class="notice">Month-end dates are clamped to the final day of the destination month; date-only math avoids daylight-saving errors.</p></section>
+<p class="result-placeholder" hidden>Enter valid values and select Calculate to see your results.</p><p class="notice">Month-end dates are clamped to the final day of the destination month; date-only math avoids daylight-saving errors.</p></section>
 </div>
 <article class="card guide"><h2>How Chronological Age Is Calculated</h2>
     <p>Standard age calculation counts completed calendar years since your birth date, then adds the remaining full months and days. Because calendar months range from 28 to 31 days and leap years add February 29, this tool uses UTC calendar dates and clamps month-end anniversaries to the last day of the month. Official age rules can differ, particularly for leap-day births.</p><h3>Step-by-step example</h3><p>For a birth date of June 15, 1995 and a target date of December 20, 2026:</p><ol><li>Completed years: 31.</li><li>Completed months since June 15, 2026: 6.</li><li>Remaining days since December 15: 5.</li></ol><p>The result is 31 years, 6 months and 5 days (11511 elapsed days).</p><h3>Common uses</h3><p>Check school or sports eligibility dates, plan retirement milestones, or estimate age on a future anniversary. Confirm official eligibility rules separately.</p><h3>Frequently asked questions</h3><h4>How do leap years affect age?</h4><p>Leap years include February 29. This calculator clamps anniversaries to the last valid day of a month; legal treatment of leap-day birthdays can vary by jurisdiction.</p><h4>Why not divide days by 30?</h4><p>Calendar months have different lengths, so dividing by 30 gives only an approximation.</p><h4>Is my birth date uploaded?</h4><p>The calculator performs date arithmetic locally in your browser and does not need to submit your birth date to a server.</p></article>
