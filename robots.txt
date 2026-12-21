@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://calc.habari.uk/sitemap.xml
+Sitemap: https://calculator.habari.uk/sitemap.xml

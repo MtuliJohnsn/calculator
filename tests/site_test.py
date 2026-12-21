@@ -5,7 +5,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 from xml.etree import ElementTree
 ROOT=Path(__file__).resolve().parents[1]
-BASE='https://calc.habari.uk/'
+BASE='https://calculator.habari.uk/'
 class Page(HTMLParser):
     def __init__(self,p):
         super().__init__()
