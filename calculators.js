@@ -1,0 +1,139 @@
+/* Dependency-free calculation engine. Numeric inputs are validated before use. */
+(function (root) {
+  "use strict";
+  const number = (value, label, min = 0, max = 1e12, integer = false) => {
+    if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max || (integer && !Number.isInteger(value))) {
+      throw new Error(label + " must be " + (integer ? "a whole number" : "a number") + " from " + min + " to " + max + ".");
+    }
+    return value;
+  };
+  const months = (years) => {
+    number(years, "Years", 1/12, 100);
+    const n = Math.round(years * 12);
+    if (Math.abs(years * 12 - n) > 1e-6) throw new Error("Enter a term in whole months (e.g. 1.5 years).");
+    return n;
+  };
+  const positive = (value, label) => number(value, label, 0.01);
+  const percent = (value, label, max = 100) => number(value, label, 0, max) / 100;
+  const money = value => number(value, "Amount");
+  const payment = (principal, rate, n) => rate === 0 ? principal/n : principal * rate / -Math.expm1(-n * Math.log1p(rate));
+  const date = (value) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error("Choose a valid calendar date.");
+    const d = new Date(value + "T00:00:00Z");
+    if (!Number.isFinite(+d) || d.toISOString().slice(0,10) !== value || value < "0001-01-01") throw new Error("Choose a valid calendar date.");
+    return d;
+  };
+  const addMonths = (d, n) => {
+    const out = new Date(+d);
+    const day = d.getUTCDate();
+    out.setUTCDate(1);
+    out.setUTCMonth(out.getUTCMonth() + n + 1);
+    out.setUTCDate(0);
+    out.setUTCDate(Math.min(day, out.getUTCDate()));
+    return out;
+  };
+  const tools = {
+    freelance(v) {
+      const net = money(v.net), expenses = money(v.expenses), tax = percent(v.tax,"Tax rate",99.99);
+      const hours = positive(v.hours,"Billable hours"), weeks = number(v.weeks,"Working weeks",0.01,52);
+      number(hours,"Billable hours",0.01,168);
+      const gross = net/(1-tax)+expenses, totalHours = hours*weeks;
+      return {hourly:gross/totalHours,gross,totalHours};
+    },
+    loan(v) {
+      const principal = money(v.principal), r = percent(v.rate,"Annual interest rate")/12, n = months(v.years);
+      const monthly = payment(principal,r,n), total = monthly*n;
+      return {monthly,total,interest:Math.max(0,total-principal)};
+    },
+    mortgage(v) {
+      const price = positive(v.price,"Home price"), down = number(v.down,"Down payment",0,price);
+      const principal = price-down, r = percent(v.rate,"Annual interest rate")/12, n = months(v.years);
+      const pi = payment(principal,r,n), tax = money(v.tax)/12, insurance = money(v.insurance)/12, hoa = money(v.hoa), pmi = money(v.pmi);
+      return {monthly:pi+tax+insurance+hoa+pmi,pi,tax,insurance,hoa,pmi,principal,interest:Math.max(0,pi*n-principal)};
+    },
+    salary(v) {
+      const rate = money(v.rate), hours = number(v.hours,"Hours per week",0,168), weeks = number(v.weeks,"Paid weeks",0,52);
+      const weekly = rate*hours, annual = weekly*weeks;
+      return {annual,monthly:annual/12,biweekly:weekly*2,weekly};
+    },
+    credit(v) {
+      const principal = money(v.balance), r = percent(v.apr,"APR")/12, pay = positive(v.payment,"Monthly payment");
+      if (principal === 0) return {months:0,interest:0,total:0};
+      if (pay <= principal*r) throw new Error("Payment must exceed the first month's interest (" + (principal*r).toFixed(2) + " USD) to reduce the balance.");
+      const exact = r === 0 ? principal/pay : -Math.log1p(-principal*r/pay)/Math.log1p(r);
+      if (!Number.isFinite(exact) || exact > 1200) throw new Error("Estimated payoff exceeds 100 years at this payment. Enter a higher payment.");
+      let bal = principal, interest = 0, total = 0, count = 0;
+      while (bal > 0.00000001 && count < 1201) {
+        const charge = bal*r, paid = Math.min(pay,bal+charge);
+        interest += charge; total += paid; bal = Math.max(0,bal+charge-paid); count++;
+      }
+      if (bal > 0.00000001) throw new Error("Payoff could not be calculated at this payment.");
+      return {months:count,interest,total};
+    },
+    compound(v) {
+      const initial = money(v.initial), monthly = money(v.monthly), r = number(v.rate,"Annual return",-99,100)/1200;
+      const n = months(v.years);
+      // Contributions at the end of each month, not the beginning.
+      let balance = initial;
+      for (let i=0;i<n;i++) balance = balance*(1+r)+monthly;
+      const contributed = initial+monthly*n;
+      return {balance,contributed,growth:balance-contributed};
+    },
+    emergency(v) {
+      const expenses = money(v.expenses), target = number(v.months,"Months of expenses",1,24,true)*expenses;
+      const remaining = Math.max(0,target-money(v.saved)), contribution = money(v.contribution);
+      return {target,remaining,months:remaining === 0 ? 0 : contribution === 0 ? null : Math.ceil(remaining/contribution)};
+    },
+    profit(v) {
+      const cost = money(v.cost), price = money(v.price), profit = price-cost;
+      return {profit,margin:price === 0 ? null : profit/price*100,markup:cost === 0 ? null : profit/cost*100};
+    },
+    discount(v) {
+      const price = money(v.price), off = percent(v.discount,"Discount"), rate = percent(v.tax,"Sales tax");
+      const saved = price*off, subtotal = price-saved, tax = subtotal*rate;
+      return {total:subtotal+tax,saved,subtotal,tax};
+    },
+    tip(v) {
+      const bill = money(v.bill), rate = percent(v.tip,"Tip percentage"), people = number(v.people,"Number of people",1,10000,true);
+      const tip = Math.round(bill*rate*100)/100, total = Math.round((bill+tip)*100)/100;
+      // Round down each share, then allocate the remaining cents to individual diners.
+      const cents = Math.round(total*100), base = Math.floor(cents/people);
+      return {total,tip,share:base/100,extra:cents%people,highShare:(base+1)/100};
+    },
+    bmi(v) {
+      const height = number(v.feet,"Feet",0,9,true)*12+number(v.inches,"Inches",0,11.999);
+      const weight = positive(v.weight,"Weight");
+      if (height === 0) throw new Error("Height must be greater than zero.");
+      const bmi = weight/(height*height)*703;
+      return {bmi,category:bmi<18.5?"Underweight":bmi<25?"Healthy weight range":bmi<30?"Overweight":"Obesity"};
+    },
+    age(v) {
+      const dob = date(v.birth), target = date(v.target);
+      if (target < dob) throw new Error("The end date must not be before the birth date.");
+      let completed = (target.getUTCFullYear()-dob.getUTCFullYear())*12+target.getUTCMonth()-dob.getUTCMonth();
+      if (addMonths(dob,completed)>target) completed--;
+      return {years:Math.floor(completed/12),months:completed%12,days:Math.round((target-addMonths(dob,completed))/86400000),totalDays:Math.round((target-dob)/86400000)};
+    },
+    percentage(v) {
+      const original = positive(v.original,"Original value"), next = money(v.next);
+      return {change:(next-original)/original*100,difference:next-original};
+    },
+    breakeven(v) {
+      const fixed = money(v.fixed), variable = money(v.variable), price = money(v.price);
+      if (price <= variable) throw new Error("Selling price must exceed variable cost per unit.");
+      const units = Math.ceil(fixed/(price-variable));
+      return {units,revenue:units*price,contribution:price-variable};
+    },
+    savings(v) {
+      const target = money(v.target), saved = money(v.saved), contribution = money(v.contribution);
+      const remaining = Math.max(0,target-saved);
+      return {remaining,months:remaining === 0 ? 0 : contribution === 0 ? null : Math.ceil(remaining/contribution),progress:target === 0 ? 100 : Math.min(100,saved/target*100)};
+    },
+    unitprice(v) {
+      const a = money(v.priceA)/positive(v.sizeA,"Quantity A"), b = money(v.priceB)/positive(v.sizeB,"Quantity B");
+      return {a,b,better:Math.abs(a-b)<1e-10?"Same unit price":a<b?"Option A":"Option B",difference:Math.abs(a-b)};
+    }
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = tools;
+  else root.HabariCalculators = tools;
+})(typeof globalThis !== "undefined" ? globalThis : this);

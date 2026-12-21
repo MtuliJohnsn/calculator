@@ -1,0 +1,69 @@
+"""Static checks: HTML pages, local assets & anchors, labels, SEO, sitemap and catalog."""
+import unittest
+from pathlib import Path
+from html.parser import HTMLParser
+from urllib.parse import urlsplit, unquote
+from xml.etree import ElementTree
+ROOT=Path(__file__).resolve().parents[1]
+BASE='https://calc.habari.uk/'
+class Page(HTMLParser):
+    def __init__(self,p):
+        super().__init__()
+        self.links=[]; self.ids=[]; self.labels=[]; self.inputs=[]; self.forms=[]; self.title=0; self.h1=0; self.canonical=[]; self.descriptions=[]; self.cards=[]; self.og=[]
+        self.feed(p.read_text())
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        if 'id' in a:self.ids.append(a['id'])
+        if tag=='label':self.labels.append(a.get('for'))
+        if tag=='input':self.inputs.append(a.get('id'))
+        if tag=='form' and 'data-calculator' in a:self.forms.append(a['data-calculator'])
+        if tag=='title':self.title+=1
+        if tag=='h1':self.h1+=1
+        if tag=='link' and a.get('rel')=='canonical':self.canonical.append(a['href'])
+        elif tag in ('a','link','script'):
+            link=a.get('href') or a.get('src')
+            if link:self.links.append(link)
+        if tag=='meta' and a.get('name')=='description':self.descriptions.append(a['content'])
+        if tag=='meta' and a.get('property')=='og:url':self.og.append(a['content'])
+        if tag=='a' and 'tool-card' in a.get('class','').split():self.cards.append(a['href'])
+PAGES={p.name:Page(p) for p in sorted(ROOT.glob('*.htm*'))}
+class SiteTest(unittest.TestCase):
+    def test_all_internal_links_and_anchors_resolve(self):
+        for name,p in PAGES.items():
+            for link in p.links:
+                with self.subTest(page=name,link=link):
+                    u=urlsplit(link)
+                    if u.scheme or u.netloc:continue
+                    target=unquote(u.path) or name
+                    self.assertTrue((ROOT/target).is_file(),target)
+                    if u.fragment:self.assertIn(u.fragment,PAGES[target].ids)
+    def test_accessible_inputs_unique_ids_and_headings(self):
+        for name,p in PAGES.items():
+            with self.subTest(page=name):
+                self.assertEqual(len(p.ids),len(set(p.ids)))
+                for inp in p.inputs:self.assertIn(inp,p.labels)
+                self.assertEqual(p.h1,1)
+                self.assertEqual(p.title,1)
+    def test_canonical_and_description(self):
+        descriptions=[]
+        for name,p in PAGES.items():
+            slug='' if name=='index.html' else 'discount-calculator.html' if name=='discount-calculator.htm' else name
+            self.assertEqual(p.canonical,[BASE+slug])
+            self.assertEqual(p.og,p.canonical)
+            self.assertEqual(len(p.descriptions),1)
+            if name!='discount-calculator.htm':descriptions.extend(p.descriptions)
+        self.assertEqual(len(descriptions),len(set(descriptions)))
+    def test_sitemap_unique_and_matches_canonicals(self):
+        root=ElementTree.parse(ROOT/'sitemap.xml').getroot()
+        ns='{http://www.sitemaps.org/schemas/sitemap/0.9}'
+        self.assertEqual(root.tag,ns+'urlset')
+        urls=[e.text for e in root.findall(ns+'url/'+ns+'loc')]
+        self.assertEqual(len(urls),len(set(urls)))
+        self.assertEqual(set(urls),{p.canonical[0] for p in PAGES.values()})
+        self.assertIn('Sitemap: '+BASE+'sitemap.xml',(ROOT/'robots.txt').read_text())
+    def test_catalog_matches_all_calculators(self):
+        pages={name for name,p in PAGES.items() if p.forms and name!='discount-calculator.htm'}
+        self.assertEqual(len(pages),16)
+        self.assertEqual(sorted(PAGES['index.html'].cards),sorted(pages))
+        self.assertEqual(PAGES['discount-calculator.htm'].forms,['discount'])
+if __name__=='__main__':unittest.main()

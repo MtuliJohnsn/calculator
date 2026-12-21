@@ -1,80 +1,51 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free Freelance Hourly Rate Calculator | Habari Calculators</title>
-  <meta name="description" content="Calculate your minimum freelance hourly rate based on desired annual take-home income, taxes, business expenses, and billable hours." />
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freelance hourly rate | Habari Calculators</title>
+<meta name="description" content="Estimate an hourly rate to meet your annual take-home goal after expenses and estimated taxes.">
+<link rel="canonical" href="https://calc.habari.uk/freelance-rate.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Freelance hourly rate | Habari Calculators">
+<meta property="og:description" content="Estimate an hourly rate to meet your annual take-home goal after expenses and estimated taxes.">
+<meta property="og:url" content="https://calc.habari.uk/freelance-rate.html">
+<meta property="og:site_name" content="Habari Calculators">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="style.css">
+<script src="calculators.js" defer></script>
+<script src="app.js" defer></script>
 </head>
 <body>
-<header>
-  <div class="nav-wrap">
-    <a href="index.html" class="brand">Habari Calculators</a>
-    <nav>
-      <a href="index.html">Home</a>
-      <a href="freelance-rate.html" class="active">Freelance Rate</a>
-      <a href="loan-calculator.html">Loan Payment</a>
-      <a href="compound-interest.html">Compound Interest</a>
-      <a href="profit-margin.html">Profit Margin</a>
-      <a href="discount-calculator.html">Discount &amp; Tax</a>
-    </nav>
-  </div>
-</header>
-
-<div class="container">
-  <div class="card">
-    <h1>Freelance &amp; Side-Hustle Hourly Rate Calculator</h1>
-    <p>Determine what you need to bill per hour to reach your yearly net income goal after taxes, overhead, and unpaid time off.</p>
-    <div class="grid">
-      <div class="field"><label>Desired Annual Take-Home ($)</label><input type="number" id="fl-income" value="60000" /></div>
-      <div class="field"><label>Annual Business Expenses ($)</label><input type="number" id="fl-expenses" value="5000" /></div>
-      <div class="field"><label>Estimated Tax Rate (%)</label><input type="number" id="fl-tax" value="25" /></div>
-      <div class="field"><label>Billable Hours Per Week</label><input type="number" id="fl-hours" value="30" /></div>
-      <div class="field"><label>Working Weeks Per Year</label><input type="number" id="fl-weeks" value="48" /></div>
-    </div>
-    <button class="btn-calc" onclick="calcFreelance()">Calculate Hourly Rate</button>
-    <div id="fl-result" class="result-box"></div>
-  </div>
-
-  <div class="card">
-    <h2>How to Calculate Your True Freelance Hourly Rate</h2>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="nav-wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">＋</span>Habari Calculators</a><nav aria-label="Main navigation"><a href="index.html">Calculators</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav></div></header>
+<main id="main" class="container">
+<p class="breadcrumb"><a href="index.html">All calculators</a> / Business</p>
+<div class="page-heading"><h1>Freelance hourly rate</h1><p>Estimate an hourly rate to meet your annual take-home goal after expenses and estimated taxes.</p></div>
+<div class="calc-layout">
+<section class="card"><h2>Enter your values</h2>
+<form data-calculator="freelance">
+<div class="grid"><div class="field"><label for="net">Desired annual take-home ($)</label><input id="net" name="net" type="number" value="60000" required min="0" max="1000000000000.0" step="any" inputmode="decimal"></div><div class="field"><label for="expenses">Annual business expenses ($)</label><input id="expenses" name="expenses" type="number" value="5000" required min="0" max="1000000000000.0" step="any" inputmode="decimal"></div><div class="field"><label for="tax">Estimated tax rate (%)</label><input id="tax" name="tax" type="number" value="25" required min="0" max="99.99" step="any" inputmode="decimal"></div><div class="field"><label for="hours">Billable hours per week</label><input id="hours" name="hours" type="number" value="30" required min="0.01" max="168" step="any" inputmode="decimal"></div><div class="field"><label for="weeks">Working weeks per year</label><input id="weeks" name="weeks" type="number" value="48" required min="0.01" max="52" step="any" inputmode="decimal"></div></div>
+<div class="actions"><button type="submit" class="btn-calc">Calculate</button><button type="reset" class="btn-reset">Reset</button></div>
+<p id="error" class="error" role="alert" hidden></p>
+</form><noscript><p>Enable JavaScript to use this calculator. The method is explained below.</p></noscript></section>
+<section class="card result-panel" aria-labelledby="results-heading"><h2 id="results-heading">Your estimate</h2>
+<div id="result" role="status" aria-live="polite" aria-atomic="true" hidden><dl><div class="primary-result"><dt>Estimated hourly rate</dt><dd data-key="hourly" data-format="money">—</dd></div><div class="metric"><dt>Annual revenue needed</dt><dd data-key="gross" data-format="money">—</dd></div><div class="metric"><dt>Annual billable hours</dt><dd data-key="totalHours" data-format="number">—</dd></div></dl></div>
+<p class="notice">Assumes expenses are deducted before a single effective tax rate. Actual taxes and benefits vary.</p></section>
+</div>
+<article class="card guide"><h2>How to Calculate Your True Freelance Hourly Rate</h2>
     <p>The biggest mistake new freelancers and consultants make is dividing their desired salary by 2,080 hours (40 hours × 52 weeks). Unlike a traditional salaried employee, independent contractors must cover their own self-employment taxes, software subscriptions, equipment, health insurance, and unpaid administrative time.</p>
     <h3>The Formula Used</h3>
-    <p><code>Hourly Rate = [ (Desired Net Income + Annual Expenses) / (1 - Tax Rate) ] ÷ (Billable Hours/Week × Working Weeks/Year)</code></p>
+    <p><code>Hourly Rate = [ Desired Net Income / (1 - Tax Rate) + Annual Expenses ] ÷ (Billable Hours/Week × Working Weeks/Year)</code></p>
     <h3>Real-World Example</h3>
-    <p>Suppose you want to take home <strong>$60,000</strong> after a <strong>25%</strong> tax rate, and you spend <strong>$5,000/year</strong> on software, laptop upgrades, and insurance. You need <strong>$86,667</strong> in gross revenue. If you bill 30 hours per week for 48 weeks (1,440 billable hours), your minimum hourly rate is <strong>$60.19/hour</strong>.</p>
+    <p>Suppose you want to take home <strong>$60,000</strong> after a <strong>25%</strong> tax rate, and you spend <strong>$5,000/year</strong> on software, laptop upgrades, and insurance. You need <strong>$85,000</strong> in gross revenue. If you bill 30 hours per week for 48 weeks (1,440 billable hours), your minimum hourly rate is <strong>$59.03/hour</strong>.</p>
     <h3>Tips for Pricing Client Projects</h3>
     <ul>
       <li><strong>Account for non-billable hours:</strong> Sending proposals, answering emails, and bookkeeping typically take 20%–30% of your week.</li>
       <li><strong>Convert hourly rates into fixed packages:</strong> Once you know your hourly floor, quote clients flat project fees so you earn more as you get faster.</li>
-    </ul>
-  </div>
-</div>
-
-<footer>
-  <p><a href="index.html">Home</a> | <a href="about.html">About Us</a> | <a href="privacy.html">Privacy Policy</a> | <a href="contact.html">Contact</a></p>
-  <p>&copy; 2026 Habari Calculators (calc.habari.uk). All rights reserved.</p>
-</footer>
-
-<script>
-function calcFreelance() {
-  const net = parseFloat(document.getElementById('fl-income').value) || 0;
-  const exp = parseFloat(document.getElementById('fl-expenses').value) || 0;
-  const tax = (parseFloat(document.getElementById('fl-tax').value) || 0) / 100;
-  const hrs = parseFloat(document.getElementById('fl-hours').value) || 1;
-  const wks = parseFloat(document.getElementById('fl-weeks').value) || 1;
-
-  if (tax >= 1) { alert('Tax rate must be less than 100%.'); return; }
-  const grossNeeded = (net + exp) / (1 - tax);
-  const totalHours = hrs * wks;
-  const hourly = grossNeeded / totalHours;
-
-  const box = document.getElementById('fl-result');
-  box.style.display = 'block';
-  box.innerHTML = `<h3>Recommended Hourly Rate: $${hourly.toFixed(2)} / hr</h3>
-    <p>You need <strong>$${grossNeeded.toLocaleString(undefined, {maximumFractionDigits: 0})}</strong> in gross annual revenue across <strong>${totalHours.toLocaleString()}</strong> billable hours to clear $${net.toLocaleString()} after taxes and expenses.</p>`;
-}
-</script>
+    </ul></article>
+<section class="related"><h2>Related calculators</h2><ul><li><a href="profit-margin.html">Profit margin &amp; markup calculator</a></li><li><a href="break-even-calculator.html">Break-even calculator</a></li></ul></section>
+</main>
+<footer><nav aria-label="Footer navigation"><a href="index.html">All calculators</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav><p>© 2026 Habari Calculators. All rights reserved.</p></footer>
 </body>
 </html>

@@ -1,77 +1,51 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free Loan & Monthly Payment Calculator | Habari Calculators</title>
-  <meta name="description" content="Calculate monthly loan payments, total repayment amount, and total interest cost for auto, personal, or business loans." />
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loan payment calculator | Habari Calculators</title>
+<meta name="description" content="Estimate monthly installments, total repayment and interest on fixed-rate loans.">
+<link rel="canonical" href="https://calc.habari.uk/loan-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Loan payment calculator | Habari Calculators">
+<meta property="og:description" content="Estimate monthly installments, total repayment and interest on fixed-rate loans.">
+<meta property="og:url" content="https://calc.habari.uk/loan-calculator.html">
+<meta property="og:site_name" content="Habari Calculators">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="style.css">
+<script src="calculators.js" defer></script>
+<script src="app.js" defer></script>
 </head>
 <body>
-<header>
-  <div class="nav-wrap">
-    <a href="index.html" class="brand">Habari Calculators</a>
-    <nav>
-      <a href="index.html">Home</a>
-      <a href="freelance-rate.html">Freelance Rate</a>
-      <a href="loan-calculator.html" class="active">Loan Payment</a>
-      <a href="compound-interest.html">Compound Interest</a>
-      <a href="profit-margin.html">Profit Margin</a>
-      <a href="discount-calculator.html">Discount &amp; Tax</a>
-    </nav>
-  </div>
-</header>
-
-<div class="container">
-  <div class="card">
-    <h1>Loan &amp; Monthly Payment Calculator</h1>
-    <p>Estimate your fixed monthly installment and lifetime interest cost before signing a loan agreement.</p>
-    <div class="grid">
-      <div class="field"><label>Loan Amount ($)</label><input type="number" id="ln-amount" value="20000" /></div>
-      <div class="field"><label>Annual Interest Rate (%)</label><input type="number" id="ln-rate" step="0.1" value="6.5" /></div>
-      <div class="field"><label>Loan Term (Years)</label><input type="number" id="ln-years" value="5" /></div>
-    </div>
-    <button class="btn-calc" onclick="calcLoan()">Calculate Monthly Payment</button>
-    <div id="ln-result" class="result-box"></div>
-  </div>
-
-  <div class="card">
-    <h2>How Fixed-Rate Loan Payments Are Calculated</h2>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="nav-wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">＋</span>Habari Calculators</a><nav aria-label="Main navigation"><a href="index.html">Calculators</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav></div></header>
+<main id="main" class="container">
+<p class="breadcrumb"><a href="index.html">All calculators</a> / Money</p>
+<div class="page-heading"><h1>Loan payment calculator</h1><p>Estimate monthly installments, total repayment and interest on fixed-rate loans.</p></div>
+<div class="calc-layout">
+<section class="card"><h2>Enter your values</h2>
+<form data-calculator="loan">
+<div class="grid"><div class="field"><label for="principal">Loan amount ($)</label><input id="principal" name="principal" type="number" value="20000" required min="0" max="1000000000000.0" step="any" inputmode="decimal"></div><div class="field"><label for="rate">Annual interest rate (%)</label><input id="rate" name="rate" type="number" value="6.5" required min="0" max="100" step="any" inputmode="decimal"></div><div class="field"><label for="years">Loan term (years)</label><input id="years" name="years" type="number" value="5" required min="0.08333333333333333" max="100" step="any" inputmode="decimal"></div></div>
+<div class="actions"><button type="submit" class="btn-calc">Calculate</button><button type="reset" class="btn-reset">Reset</button></div>
+<p id="error" class="error" role="alert" hidden></p>
+</form><noscript><p>Enable JavaScript to use this calculator. The method is explained below.</p></noscript></section>
+<section class="card result-panel" aria-labelledby="results-heading"><h2 id="results-heading">Your estimate</h2>
+<div id="result" role="status" aria-live="polite" aria-atomic="true" hidden><dl><div class="primary-result"><dt>Monthly payment</dt><dd data-key="monthly" data-format="money">—</dd></div><div class="metric"><dt>Total repayment</dt><dd data-key="total" data-format="money">—</dd></div><div class="metric"><dt>Total interest</dt><dd data-key="interest" data-format="money">—</dd></div></dl></div>
+<p class="notice">Assumes fixed monthly payments, whole-month terms and no extra fees. Enter the interest rate, not an APR that includes fees.</p></section>
+</div>
+<article class="card guide"><h2>How Fixed-Rate Loan Payments Are Calculated</h2>
     <p>Most personal loans, auto loans, and fixed-rate business loans use standard amortization. Each monthly payment covers that month's accrued interest first, with the remaining portion reducing your principal balance.</p>
     <h3>The Amortization Formula</h3>
     <p><code>M = P × [ r(1 + r)^n ] / [ (1 + r)^n – 1 ]</code></p>
     <ul>
       <li><strong>P:</strong> Principal loan amount borrowed.</li>
-      <li><strong>r:</strong> Monthly interest rate (Annual APR ÷ 12).</li>
+      <li><strong>r:</strong> Monthly interest rate (annual interest rate ÷ 12).</li>
       <li><strong>n:</strong> Total number of monthly payments (Years × 12).</li>
     </ul>
     <h3>Example Comparison</h3>
-    <p>On a <strong>$20,000 loan at 6.5% APR for 5 years</strong>, your monthly payment is <strong>$391.32</strong>, and you will pay <strong>$3,479.38</strong> in total interest. Extending the same loan to 7 years lowers the monthly payment to $296.99, but increases total interest paid to $4,947.18.</p>
-  </div>
-</div>
-
-<footer>
-  <p><a href="index.html">Home</a> | <a href="about.html">About Us</a> | <a href="privacy.html">Privacy Policy</a> | <a href="contact.html">Contact</a></p>
-  <p>&copy; 2026 Habari Calculators (calc.habari.uk). All rights reserved.</p>
-</footer>
-
-<script>
-function calcLoan() {
-  const P = parseFloat(document.getElementById('ln-amount').value) || 0;
-  const annualRate = (parseFloat(document.getElementById('ln-rate').value) || 0) / 100;
-  const years = parseFloat(document.getElementById('ln-years').value) || 1;
-  const r = annualRate / 12;
-  const n = years * 12;
-
-  const monthly = r === 0 ? (P / n) : P * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
-  const totalPaid = monthly * n;
-  const totalInterest = totalPaid - P;
-
-  const box = document.getElementById('ln-result');
-  box.style.display = 'block';
-  box.innerHTML = `<h3>Monthly Payment: $${monthly.toFixed(2)} / mo</h3>
-    <p>Total Repayment: <strong>$${totalPaid.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong> | Total Interest Cost: <strong>$${totalInterest.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></p>`;
-}
-</script>
+    <p>On a <strong>$20,000 loan at 6.5% annual interest for 5 years</strong>, your monthly payment is <strong>$391.32</strong>, and you will pay <strong>$3,479.38</strong> in total interest. Extending the same loan to 7 years lowers the monthly payment to $296.99, but increases total interest paid to $4,947.05.</p></article>
+<section class="related"><h2>Related calculators</h2><ul><li><a href="mortgage-calculator.html">Mortgage payment calculator</a></li><li><a href="salary-calculator.html">Hourly to salary calculator</a></li><li><a href="credit-card-payoff.html">Credit card payoff calculator</a></li></ul></section>
+</main>
+<footer><nav aria-label="Footer navigation"><a href="index.html">All calculators</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav><p>© 2026 Habari Calculators. All rights reserved.</p></footer>
 </body>
 </html>

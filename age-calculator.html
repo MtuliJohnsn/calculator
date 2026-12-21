@@ -1,84 +1,42 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free Exact Age Calculator | Habari Calculators</title>
-  <meta name="description" content="Calculate your exact age in years, months, days, and total days lived from your date of birth." />
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exact age calculator | Habari Calculators</title>
+<meta name="description" content="Calculate completed calendar years, months, days and total elapsed days between two dates.">
+<link rel="canonical" href="https://calc.habari.uk/age-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Exact age calculator | Habari Calculators">
+<meta property="og:description" content="Calculate completed calendar years, months, days and total elapsed days between two dates.">
+<meta property="og:url" content="https://calc.habari.uk/age-calculator.html">
+<meta property="og:site_name" content="Habari Calculators">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="style.css">
+<script src="calculators.js" defer></script>
+<script src="app.js" defer></script>
 </head>
 <body>
-<header>
-  <div class="nav-wrap">
-    <a href="index.html" class="brand">Habari Calculators</a>
-    <nav>
-      <a href="index.html">Home</a>
-      <a href="freelance-rate.html">Freelance Rate</a>
-      <a href="mortgage-calculator.html">Mortgage</a>
-      <a href="salary-calculator.html">Salary</a>
-      <a href="credit-card-payoff.html">Debt Payoff</a>
-      <a href="age-calculator.html" class="active">Age</a>
-    </nav>
-  </div>
-</header>
-
-<div class="container">
-  <div class="card">
-    <h1>Exact Age &amp; Days Lived Calculator</h1>
-    <p>Enter your date of birth to calculate your exact chronological age in years, months, days, and total days.</p>
-    <div class="grid">
-      <div class="field"><label>Date of Birth</label><input type="date" id="age-dob" value="1995-06-15" /></div>
-      <div class="field"><label>Calculate Age As Of Date</label><input type="date" id="age-target" /></div>
-    </div>
-    <button class="btn-calc" onclick="calcAge()">Calculate Exact Age</button>
-    <div id="age-result" class="result-box"></div>
-  </div>
-
-  <div class="card">
-    <h2>How Chronological Age Is Calculated</h2>
-    <p>Standard age calculation counts completed calendar years since your birth date, then adds the remaining full months and days. Because calendar months range from 28 to 31 days and leap years add February 29 every four years, an exact date calculator prevents off-by-one-day mistakes on official forms, school enrollments, and retirement milestones.</p>
-  </div>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="nav-wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">＋</span>Habari Calculators</a><nav aria-label="Main navigation"><a href="index.html">Calculators</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav></div></header>
+<main id="main" class="container">
+<p class="breadcrumb"><a href="index.html">All calculators</a> / Everyday</p>
+<div class="page-heading"><h1>Exact age calculator</h1><p>Calculate completed calendar years, months, days and total elapsed days between two dates.</p></div>
+<div class="calc-layout">
+<section class="card"><h2>Enter your values</h2>
+<form data-calculator="age">
+<div class="grid"><div class="field"><label for="birth">Date of birth</label><input id="birth" name="birth" type="date" value="1995-06-15" required></div><div class="field"><label for="target">Calculate age on</label><input id="target" name="target" type="date" value="" required data-today></div></div>
+<div class="actions"><button type="submit" class="btn-calc">Calculate</button><button type="reset" class="btn-reset">Reset</button></div>
+<p id="error" class="error" role="alert" hidden></p>
+</form><noscript><p>Enable JavaScript to use this calculator. The method is explained below.</p></noscript></section>
+<section class="card result-panel" aria-labelledby="results-heading"><h2 id="results-heading">Your estimate</h2>
+<div id="result" role="status" aria-live="polite" aria-atomic="true" hidden><dl><div class="primary-result"><dt>Completed years</dt><dd data-key="years" data-format="number">—</dd></div><div class="metric"><dt>Additional months</dt><dd data-key="months" data-format="number">—</dd></div><div class="metric"><dt>Additional days</dt><dd data-key="days" data-format="number">—</dd></div><div class="metric"><dt>Total elapsed days</dt><dd data-key="totalDays" data-format="number">—</dd></div></dl></div>
+<p class="notice">Month-end dates are clamped to the final day of the destination month; date-only math avoids daylight-saving errors.</p></section>
 </div>
-
-<footer>
-  <p><a href="index.html">Home</a> | <a href="about.html">About Us</a> | <a href="privacy.html">Privacy Policy</a> | <a href="contact.html">Contact</a></p>
-  <p>&copy; 2026 Habari Calculators (calc.habari.uk). All rights reserved.</p>
-</footer>
-
-<script>
-document.getElementById('age-target').valueAsDate = new Date();
-
-function calcAge() {
-  const dobVal = document.getElementById('age-dob').value;
-  const targetVal = document.getElementById('age-target').value;
-  if (!dobVal || !targetVal) { alert('Please select both dates.'); return; }
-
-  const dob = new Date(dobVal + 'T00:00:00');
-  const target = new Date(targetVal + 'T00:00:00');
-
-  if (target < dob) { alert('Target date must be after Date of Birth.'); return; }
-
-  let years = target.getFullYear() - dob.getFullYear();
-  let months = target.getMonth() - dob.getMonth();
-  let days = target.getDate() - dob.getDate();
-
-  if (days < 0) {
-    months--;
-    const prevMonth = new Date(target.getFullYear(), target.getMonth(), 0);
-    days += prevMonth.getDate();
-  }
-  if (months < 0) {
-    years--;
-    months += 12;
-  }
-
-  const totalDays = Math.floor((target - dob) / (1000 * 60 * 60 * 24));
-
-  const box = document.getElementById('age-result');
-  box.style.display = 'block';
-  box.innerHTML = `<h3>Exact Age: ${years} Years, ${months} Months, ${days} Days</h3>
-    <p>Total Days Lived: <strong>${totalDays.toLocaleString()} days</strong></p>`;
-}
-</script>
+<article class="card guide"><h2>How Chronological Age Is Calculated</h2>
+    <p>Standard age calculation counts completed calendar years since your birth date, then adds the remaining full months and days. Because calendar months range from 28 to 31 days and leap years add February 29, this tool uses UTC calendar dates and clamps month-end anniversaries to the last day of the month. Official age rules can differ, particularly for leap-day births.</p></article>
+<section class="related"><h2>Related calculators</h2><ul><li><a href="discount-calculator.html">Discount &amp; sales tax calculator</a></li><li><a href="tip-calculator.html">Tip &amp; bill splitter</a></li><li><a href="bmi-calculator.html">Adult BMI calculator</a></li></ul></section>
+</main>
+<footer><nav aria-label="Footer navigation"><a href="index.html">All calculators</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav><p>© 2026 Habari Calculators. All rights reserved.</p></footer>
 </body>
 </html>

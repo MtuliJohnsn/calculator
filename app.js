@@ -1,0 +1,71 @@
+(function () {
+  "use strict";
+  const usd = new Intl.NumberFormat("en-US", {style:"currency",currency:"USD"});
+  const num = new Intl.NumberFormat("en-US", {maximumFractionDigits:2});
+  const format = (value, type) => {
+    if (value === null) return type === "months" ? "Not reached at $0/month" : "Not defined";
+    if (typeof value !== "number") return String(value);
+    if (!Number.isFinite(value)) throw new Error("The result is too large. Try smaller values.");
+    if (type === "money") return usd.format(value);
+    if (type === "percent") return num.format(value) + "%";
+    if (type === "months") return num.format(value) + (value === 1 ? " month" : " months");
+    if (type === "bmi") return value.toFixed(1);
+    if (type === "unit") return "$" + value.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:6});
+    return num.format(value);
+  };
+  document.querySelectorAll("form[data-calculator]").forEach(form => {
+    const result = document.getElementById("result");
+    const error = document.getElementById("error");
+    const today = form.querySelector("[data-today]");
+    if (today) {
+      const d = new Date(), pad = n => String(n).padStart(2,"0");
+      today.value = today.defaultValue = d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+    }
+    const clear = () => { result.hidden = true; error.hidden = true; error.textContent = ""; };
+    const calculate = () => {
+      clear();
+      if (!form.checkValidity()) return;
+      try {
+        const values = {};
+        form.querySelectorAll("input[name]").forEach(input => {
+          values[input.name] = input.type === "number" ? input.valueAsNumber : input.value;
+        });
+        const computed = HabariCalculators[form.dataset.calculator](values);
+        const rows = [...result.querySelectorAll("[data-key]")];
+        const formatted = rows.map(row => format(computed[row.dataset.key],row.dataset.format));
+        rows.forEach((row,i) => { row.textContent = formatted[i]; });
+        const tipNote = result.querySelector("[data-tip-note]");
+        if (tipNote) tipNote.textContent = computed.extra
+          ? computed.extra + (computed.extra === 1 ? " person pays " : " people pay ") + usd.format(computed.highShare) + " each; everyone else pays " + usd.format(computed.share) + "."
+          : "Everyone pays " + usd.format(computed.share) + ".";
+        result.hidden = false;
+      } catch (err) {
+        error.textContent = err.message;
+        error.hidden = false;
+      }
+    };
+    form.addEventListener("submit", event => { event.preventDefault(); calculate(); });
+    form.addEventListener("input", clear);
+    form.addEventListener("invalid",clear,true);
+    form.addEventListener("reset", () => setTimeout(calculate,0));
+    calculate();
+  });
+  const search = document.getElementById("tool-search");
+  if (search) {
+    const cards = [...document.querySelectorAll(".tool-card")], groups = [...document.querySelectorAll(".tool-group")];
+    const status = document.getElementById("search-status");
+    const filter = () => {
+      const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      let visible = 0;
+      cards.forEach(card => {
+        card.hidden = !words.every(word => card.textContent.toLowerCase().includes(word));
+        if (!card.hidden) visible++;
+      });
+      groups.forEach(group => { group.hidden = !group.querySelector(".tool-card:not([hidden])"); });
+      status.textContent = visible === 0 ? "No matching calculators. Try a different search." : visible+" calculator"+(visible===1?"":"s")+" available.";
+    };
+    search.addEventListener("input",filter);
+    document.getElementById("clear-search").addEventListener("click",()=>{search.value="";filter();search.focus();});
+    filter();
+  }
+})();

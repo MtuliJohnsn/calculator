@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit price comparison | Habari Calculators</title>
+<meta name="description" content="Compare two packages by price per common unit rather than sticker price alone.">
+<link rel="canonical" href="https://calc.habari.uk/unit-price-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Unit price comparison | Habari Calculators">
+<meta property="og:description" content="Compare two packages by price per common unit rather than sticker price alone.">
+<meta property="og:url" content="https://calc.habari.uk/unit-price-calculator.html">
+<meta property="og:site_name" content="Habari Calculators">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="style.css">
+<script src="calculators.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="nav-wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">＋</span>Habari Calculators</a><nav aria-label="Main navigation"><a href="index.html">Calculators</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav></div></header>
+<main id="main" class="container">
+<p class="breadcrumb"><a href="index.html">All calculators</a> / Everyday</p>
+<div class="page-heading"><h1>Unit price comparison</h1><p>Compare two packages by price per common unit rather than sticker price alone.</p></div>
+<div class="calc-layout">
+<section class="card"><h2>Enter your values</h2>
+<form data-calculator="unitprice">
+<div class="grid"><div class="field"><label for="priceA">Option A price ($)</label><input id="priceA" name="priceA" type="number" value="4.5" required min="0" max="1000000000000.0" step="any" inputmode="decimal"></div><div class="field"><label for="sizeA">Option A quantity</label><input id="sizeA" name="sizeA" type="number" value="12" required min="0.01" max="1000000000000.0" step="any" inputmode="decimal"></div><div class="field"><label for="priceB">Option B price ($)</label><input id="priceB" name="priceB" type="number" value="6" required min="0" max="1000000000000.0" step="any" inputmode="decimal"></div><div class="field"><label for="sizeB">Option B quantity</label><input id="sizeB" name="sizeB" type="number" value="20" required min="0.01" max="1000000000000.0" step="any" inputmode="decimal"></div></div>
+<div class="actions"><button type="submit" class="btn-calc">Calculate</button><button type="reset" class="btn-reset">Reset</button></div>
+<p id="error" class="error" role="alert" hidden></p>
+</form><noscript><p>Enable JavaScript to use this calculator. The method is explained below.</p></noscript></section>
+<section class="card result-panel" aria-labelledby="results-heading"><h2 id="results-heading">Your estimate</h2>
+<div id="result" role="status" aria-live="polite" aria-atomic="true" hidden><dl><div class="primary-result"><dt>Lower unit price</dt><dd data-key="better" data-format="number">—</dd></div><div class="metric"><dt>Option A per unit</dt><dd data-key="a" data-format="unit">—</dd></div><div class="metric"><dt>Option B per unit</dt><dd data-key="b" data-format="unit">—</dd></div><div class="metric"><dt>Difference per unit</dt><dd data-key="difference" data-format="unit">—</dd></div></dl></div>
+<p class="notice">Use the same units for both options (ounces, liters, pieces, etc.). Quality and shipping are not included.</p></section>
+</div>
+<article class="card guide"><h2>Compare prices with equal units</h2><p>Divide each package price by the quantity inside it. Compare the two results only when the measurements match; ounces and grams must be converted first. Smaller unit prices represent lower cost for the same quantity.</p><h3>Example</h3><p>A $4.50 package containing 12 items costs $0.375 per item. A $6 package of 20 costs $0.30 per item, so option B is cheaper by $0.075 per item.</p></article>
+<section class="related"><h2>Related calculators</h2><ul><li><a href="discount-calculator.html">Discount &amp; sales tax calculator</a></li><li><a href="tip-calculator.html">Tip &amp; bill splitter</a></li><li><a href="bmi-calculator.html">Adult BMI calculator</a></li></ul></section>
+</main>
+<footer><nav aria-label="Footer navigation"><a href="index.html">All calculators</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav><p>© 2026 Habari Calculators. All rights reserved.</p></footer>
+</body>
+</html>

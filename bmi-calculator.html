@@ -1,42 +1,39 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free BMI Calculator (Body Mass Index) | Habari Calculators</title>
-  <meta name="description" content="Calculate your Body Mass Index (BMI) using US customary (feet/inches, lbs) or metric (cm, kg) units and check standard adult weight categories." />
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adult BMI calculator | Habari Calculators</title>
+<meta name="description" content="Calculate body mass index using pounds, feet and inches as a general adult screening measure.">
+<link rel="canonical" href="https://calc.habari.uk/bmi-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Adult BMI calculator | Habari Calculators">
+<meta property="og:description" content="Calculate body mass index using pounds, feet and inches as a general adult screening measure.">
+<meta property="og:url" content="https://calc.habari.uk/bmi-calculator.html">
+<meta property="og:site_name" content="Habari Calculators">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="style.css">
+<script src="calculators.js" defer></script>
+<script src="app.js" defer></script>
 </head>
 <body>
-<header>
-  <div class="nav-wrap">
-    <a href="index.html" class="brand">Habari Calculators</a>
-    <nav>
-      <a href="index.html">Home</a>
-      <a href="freelance-rate.html">Freelance Rate</a>
-      <a href="mortgage-calculator.html">Mortgage</a>
-      <a href="salary-calculator.html">Salary</a>
-      <a href="credit-card-payoff.html">Debt Payoff</a>
-      <a href="bmi-calculator.html" class="active">BMI</a>
-    </nav>
-  </div>
-</header>
-
-<div class="container">
-  <div class="card">
-    <h1>Body Mass Index (BMI) Calculator</h1>
-    <p>Check your adult Body Mass Index (BMI) score and see where it falls on standard health screening ranges.</p>
-    <div class="grid">
-      <div class="field"><label>Height (Feet)</label><input type="number" id="bmi-ft" value="5" /></div>
-      <div class="field"><label>Height (Inches)</label><input type="number" id="bmi-in" value="9" /></div>
-      <div class="field"><label>Weight (Pounds / lbs)</label><input type="number" id="bmi-lbs" value="165" /></div>
-    </div>
-    <button class="btn-calc" onclick="calcBMI()">Calculate BMI</button>
-    <div id="bmi-result" class="result-box"></div>
-  </div>
-
-  <div class="card">
-    <h2>How BMI Is Calculated &amp; Standard Categories</h2>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="nav-wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">＋</span>Habari Calculators</a><nav aria-label="Main navigation"><a href="index.html">Calculators</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav></div></header>
+<main id="main" class="container">
+<p class="breadcrumb"><a href="index.html">All calculators</a> / Everyday</p>
+<div class="page-heading"><h1>Adult BMI calculator</h1><p>Calculate body mass index using pounds, feet and inches as a general adult screening measure.</p></div>
+<div class="calc-layout">
+<section class="card"><h2>Enter your values</h2>
+<form data-calculator="bmi">
+<div class="grid"><div class="field"><label for="feet">Height (feet)</label><input id="feet" name="feet" type="number" value="5" required min="0" max="9" step="1" inputmode="decimal"></div><div class="field"><label for="inches">Additional inches</label><input id="inches" name="inches" type="number" value="9" required min="0" max="11.999" step="any" inputmode="decimal"></div><div class="field"><label for="weight">Weight (lb)</label><input id="weight" name="weight" type="number" value="165" required min="0.01" max="1000000000000.0" step="any" inputmode="decimal"></div></div>
+<div class="actions"><button type="submit" class="btn-calc">Calculate</button><button type="reset" class="btn-reset">Reset</button></div>
+<p id="error" class="error" role="alert" hidden></p>
+</form><noscript><p>Enable JavaScript to use this calculator. The method is explained below.</p></noscript></section>
+<section class="card result-panel" aria-labelledby="results-heading"><h2 id="results-heading">Your estimate</h2>
+<div id="result" role="status" aria-live="polite" aria-atomic="true" hidden><dl><div class="primary-result"><dt>BMI</dt><dd data-key="bmi" data-format="bmi">—</dd></div><div class="metric"><dt>Adult screening range</dt><dd data-key="category" data-format="number">—</dd></div></dl></div>
+<p class="notice">BMI is a screening measure, not a diagnosis or a personal weight goal. Not for children, pregnancy or individual health decisions.</p></section>
+</div>
+<article class="card guide"><h2>How BMI Is Calculated &amp; Standard Categories</h2>
     <p>Body Mass Index (BMI) is a simple screening formula that compares your weight to your height squared. For US customary units, the formula is: <code>BMI = [ Weight (lbs) ÷ Height (inches)² ] × 703</code>.</p>
     <h3>Standard Adult BMI Ranges</h3>
     <ul>
@@ -45,36 +42,9 @@
       <li><strong>25.0 – 29.9:</strong> Overweight</li>
       <li><strong>30.0 and above:</strong> Obesity</li>
     </ul>
-    <p><em>Note: BMI is a general screening tool and does not directly measure body fat percentage or muscle mass. Athletes with high muscle density may score in the overweight range despite having low body fat.</em></p>
-  </div>
-</div>
-
-<footer>
-  <p><a href="index.html">Home</a> | <a href="about.html">About Us</a> | <a href="privacy.html">Privacy Policy</a> | <a href="contact.html">Contact</a></p>
-  <p>&copy; 2026 Habari Calculators (calc.habari.uk). All rights reserved.</p>
-</footer>
-
-<script>
-function calcBMI() {
-  const ft = parseFloat(document.getElementById('bmi-ft').value) || 0;
-  const inches = parseFloat(document.getElementById('bmi-in').value) || 0;
-  const lbs = parseFloat(document.getElementById('bmi-lbs').value) || 0;
-
-  const totalInches = (ft * 12) + inches;
-  if (totalInches <= 0) { alert('Please enter a valid height.'); return; }
-
-  const bmi = (lbs / (totalInches * totalInches)) * 703;
-  let category = 'Healthy Weight';
-  if (bmi < 18.5) category = 'Underweight';
-  else if (bmi < 25) category = 'Healthy Weight';
-  else if (bmi < 30) category = 'Overweight';
-  else category = 'Obesity';
-
-  const box = document.getElementById('bmi-result');
-  box.style.display = 'block';
-  box.innerHTML = `<h3>Your BMI: ${bmi.toFixed(1)} (${category})</h3>
-    <p>Based on a height of <strong>${ft} ft ${inches} in</strong> and a weight of <strong>${lbs} lbs</strong>.</p>`;
-}
-</script>
+    <p><em>Note: BMI is a general screening tool and does not directly measure body fat percentage or muscle mass. Athletes with high muscle density may score in the overweight range despite having low body fat.</em></p></article>
+<section class="related"><h2>Related calculators</h2><ul><li><a href="discount-calculator.html">Discount &amp; sales tax calculator</a></li><li><a href="tip-calculator.html">Tip &amp; bill splitter</a></li><li><a href="age-calculator.html">Exact age calculator</a></li></ul></section>
+</main>
+<footer><nav aria-label="Footer navigation"><a href="index.html">All calculators</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav><p>© 2026 Habari Calculators. All rights reserved.</p></footer>
 </body>
 </html>

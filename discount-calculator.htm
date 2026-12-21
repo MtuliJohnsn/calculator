@@ -1,73 +1,48 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free Sale Discount & Sales Tax Calculator | Habari Calculators</title>
-  <meta name="description" content="Calculate final checkout prices after percentage discounts and local sales tax." />
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discount &amp; sales tax calculator | Habari Calculators</title>
+<meta name="description" content="Calculate the final checkout price after a percentage discount and sales tax.">
+<link rel="canonical" href="https://calc.habari.uk/discount-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Discount &amp; sales tax calculator | Habari Calculators">
+<meta property="og:description" content="Calculate the final checkout price after a percentage discount and sales tax.">
+<meta property="og:url" content="https://calc.habari.uk/discount-calculator.html">
+<meta property="og:site_name" content="Habari Calculators">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="style.css">
+<script src="calculators.js" defer></script>
+<script src="app.js" defer></script>
 </head>
 <body>
-<header>
-  <div class="nav-wrap">
-    <a href="index.html" class="brand">Habari Calculators</a>
-    <nav>
-      <a href="index.html">Home</a>
-      <a href="freelance-rate.html">Freelance Rate</a>
-      <a href="loan-calculator.html">Loan Payment</a>
-      <a href="compound-interest.html">Compound Interest</a>
-      <a href="profit-margin.html">Profit Margin</a>
-      <a href="discount-calculator.html" class="active">Discount &amp; Tax</a>
-    </nav>
-  </div>
-</header>
-
-<div class="container">
-  <div class="card">
-    <h1>Sale Discount &amp; Sales Tax Calculator</h1>
-    <p>Find out how much you save on a sale item and your exact final total after sales tax.</p>
-    <div class="grid">
-      <div class="field"><label>Original Price ($)</label><input type="number" id="dc-price" step="0.01" value="120" /></div>
-      <div class="field"><label>Discount (%)</label><input type="number" id="dc-off" step="0.1" value="20" /></div>
-      <div class="field"><label>Sales Tax (%)</label><input type="number" id="dc-tax" step="0.1" value="7" /></div>
-    </div>
-    <button class="btn-calc" onclick="calcDiscount()">Calculate Final Price</button>
-    <div id="dc-result" class="result-box"></div>
-  </div>
-
-  <div class="card">
-    <h2>How Discounts and Sales Tax Are Calculated</h2>
-    <p>In almost all retail jurisdictions, percentage discounts are deducted from the item's sticker price first, and state or local sales tax is calculated on the reduced subtotal—not the original full price.</p>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="nav-wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">＋</span>Habari Calculators</a><nav aria-label="Main navigation"><a href="index.html">Calculators</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav></div></header>
+<main id="main" class="container">
+<p class="breadcrumb"><a href="index.html">All calculators</a> / Everyday</p>
+<div class="page-heading"><h1>Discount &amp; sales tax calculator</h1><p>Calculate the final checkout price after a percentage discount and sales tax.</p></div>
+<div class="calc-layout">
+<section class="card"><h2>Enter your values</h2>
+<form data-calculator="discount">
+<div class="grid"><div class="field"><label for="price">Original price ($)</label><input id="price" name="price" type="number" value="120" required min="0" max="1000000000000.0" step="any" inputmode="decimal"></div><div class="field"><label for="discount">Discount (%)</label><input id="discount" name="discount" type="number" value="20" required min="0" max="100" step="any" inputmode="decimal"></div><div class="field"><label for="tax">Sales tax (%)</label><input id="tax" name="tax" type="number" value="7" required min="0" max="100" step="any" inputmode="decimal"></div></div>
+<div class="actions"><button type="submit" class="btn-calc">Calculate</button><button type="reset" class="btn-reset">Reset</button></div>
+<p id="error" class="error" role="alert" hidden></p>
+</form><noscript><p>Enable JavaScript to use this calculator. The method is explained below.</p></noscript></section>
+<section class="card result-panel" aria-labelledby="results-heading"><h2 id="results-heading">Your estimate</h2>
+<div id="result" role="status" aria-live="polite" aria-atomic="true" hidden><dl><div class="primary-result"><dt>Final price</dt><dd data-key="total" data-format="money">—</dd></div><div class="metric"><dt>Discount savings</dt><dd data-key="saved" data-format="money">—</dd></div><div class="metric"><dt>Discounted subtotal</dt><dd data-key="subtotal" data-format="money">—</dd></div><div class="metric"><dt>Sales tax amount</dt><dd data-key="tax" data-format="money">—</dd></div></dl></div>
+<p class="notice">Tax is applied to the discounted subtotal; local rules and store rounding may differ.</p></section>
+</div>
+<article class="card guide"><h2>How Discounts and Sales Tax Are Calculated</h2>
+    <p>This calculator deducts a percentage discount from the sticker price first, then applies sales tax to the reduced subtotal. Actual tax treatment can differ by location and type of discount.</p>
     <h3>Step-by-Step Example</h3>
     <ul>
       <li><strong>Step 1 (Calculate Savings):</strong> On a <strong>$120.00</strong> item with a <strong>20%</strong> discount, multiply <code>$120 × 0.20 = $24.00</code> saved.</li>
       <li><strong>Step 2 (Discounted Subtotal):</strong> Subtract your savings: <code>$120.00 – $24.00 = $96.00</code>.</li>
       <li><strong>Step 3 (Add Sales Tax):</strong> At a <strong>7%</strong> tax rate, multiply <code>$96.00 × 0.07 = $6.72</code> in tax, giving a final price of <strong>$102.72</strong>.</li>
-    </ul>
-  </div>
-</div>
-
-<footer>
-  <p><a href="index.html">Home</a> | <a href="about.html">About Us</a> | <a href="privacy.html">Privacy Policy</a> | <a href="contact.html">Contact</a></p>
-  <p>&copy; 2026 Habari Calculators (calc.habari.uk). All rights reserved.</p>
-</footer>
-
-<script>
-function calcDiscount() {
-  const price = parseFloat(document.getElementById('dc-price').value) || 0;
-  const off = (parseFloat(document.getElementById('dc-off').value) || 0) / 100;
-  const tax = (parseFloat(document.getElementById('dc-tax').value) || 0) / 100;
-
-  const saved = price * off;
-  const discounted = price - saved;
-  const taxAmount = discounted * tax;
-  const finalPrice = discounted + taxAmount;
-
-  const box = document.getElementById('dc-result');
-  box.style.display = 'block';
-  box.innerHTML = `<h3>Final Price: $${finalPrice.toFixed(2)}</h3>
-    <p>You save <strong>$${saved.toFixed(2)}</strong> (${(off * 100).toFixed(0)}% off). Discounted Subtotal: $${discounted.toFixed(2)} + $${taxAmount.toFixed(2)} sales tax.</p>`;
-}
-</script>
+    </ul></article>
+<section class="related"><h2>Related calculators</h2><ul><li><a href="tip-calculator.html">Tip &amp; bill splitter</a></li><li><a href="bmi-calculator.html">Adult BMI calculator</a></li><li><a href="age-calculator.html">Exact age calculator</a></li></ul></section>
+</main>
+<footer><nav aria-label="Footer navigation"><a href="index.html">All calculators</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav><p>© 2026 Habari Calculators. All rights reserved.</p></footer>
 </body>
 </html>

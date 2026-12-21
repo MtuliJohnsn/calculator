@@ -1,2 +1,31 @@
-# calculator
-Combine all type of calculators to make easy for people to use
+# Habari Calculators
+Combine all types of calculators to make them easy for people to use.
+
+A static, dependency-free website with 16 free calculators. All calculator inputs
+and calculations stay in the browser; no API keys, sign-up, or build step.
+
+## Run locally
+
+From this directory, run `python3 -m http.server 8000` and open
+`http://localhost:8000/` in a browser.
+
+## Test
+
+- `node --test tests/calculators.test.cjs`
+- `python3 tests/site_test.py`
+
+For optional browser smoke tests, install Playwright (`python3 -m pip install playwright==1.62.0`), install Chromium (`python3 -m playwright install chromium`), then run `python3 tests/browser_smoke.py`. The test-only GitHub Actions workflow runs the calculation, static and browser tests. It does not deploy.
+The pure engine lives in `calculators.js`, form bindings/search in `app.js`, and
+the pages are static HTML. All calculators have explanations and related tools.
+
+## Hosting and SEO
+
+The intended domain, as specified by the existing robots.txt, is
+`https://calc.habari.uk/`. Sitemap and canonical tags use this domain and the
+existing HTML paths; validate any host-specific URL redirects before publishing.
+Both discount calculator URL extensions work, with the .html version canonical.
+Contact uses the existing public email address without claiming an unimplemented form
+submission. No analytics or ad scripts are introduced here.
+
+Financial outputs are illustrative, not individualized advice. BMI is an adult
+screening calculation, not a diagnosis. Each calculator states its assumptions.

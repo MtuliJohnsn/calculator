@@ -1,81 +1,49 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free Compound Interest & Savings Calculator | Habari Calculators</title>
-  <meta name="description" content="Calculate how your initial deposit and monthly savings grow over time with compound interest." />
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compound interest calculator | Habari Calculators</title>
+<meta name="description" content="Explore how an initial deposit and monthly contributions might grow over time.">
+<link rel="canonical" href="https://calc.habari.uk/compound-interest.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Compound interest calculator | Habari Calculators">
+<meta property="og:description" content="Explore how an initial deposit and monthly contributions might grow over time.">
+<meta property="og:url" content="https://calc.habari.uk/compound-interest.html">
+<meta property="og:site_name" content="Habari Calculators">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="style.css">
+<script src="calculators.js" defer></script>
+<script src="app.js" defer></script>
 </head>
 <body>
-<header>
-  <div class="nav-wrap">
-    <a href="index.html" class="brand">Habari Calculators</a>
-    <nav>
-      <a href="index.html">Home</a>
-      <a href="freelance-rate.html">Freelance Rate</a>
-      <a href="loan-calculator.html">Loan Payment</a>
-      <a href="compound-interest.html" class="active">Compound Interest</a>
-      <a href="profit-margin.html">Profit Margin</a>
-      <a href="discount-calculator.html">Discount &amp; Tax</a>
-    </nav>
-  </div>
-</header>
-
-<div class="container">
-  <div class="card">
-    <h1>Compound Interest &amp; Savings Growth Calculator</h1>
-    <p>See how consistent monthly deposits compound over time to build long-term wealth.</p>
-    <div class="grid">
-      <div class="field"><label>Initial Deposit ($)</label><input type="number" id="ci-initial" value="1000" /></div>
-      <div class="field"><label>Monthly Contribution ($)</label><input type="number" id="ci-monthly" value="300" /></div>
-      <div class="field"><label>Annual Return Rate (%)</label><input type="number" id="ci-rate" step="0.1" value="8" /></div>
-      <div class="field"><label>Years to Grow</label><input type="number" id="ci-years" value="10" /></div>
-    </div>
-    <button class="btn-calc" onclick="calcCompound()">Calculate Future Balance</button>
-    <div id="ci-result" class="result-box"></div>
-  </div>
-
-  <div class="card">
-    <h2>Why Compound Interest Accelerates Over Time</h2>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="nav-wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">＋</span>Habari Calculators</a><nav aria-label="Main navigation"><a href="index.html">Calculators</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav></div></header>
+<main id="main" class="container">
+<p class="breadcrumb"><a href="index.html">All calculators</a> / Money</p>
+<div class="page-heading"><h1>Compound interest calculator</h1><p>Explore how an initial deposit and monthly contributions might grow over time.</p></div>
+<div class="calc-layout">
+<section class="card"><h2>Enter your values</h2>
+<form data-calculator="compound">
+<div class="grid"><div class="field"><label for="initial">Initial deposit ($)</label><input id="initial" name="initial" type="number" value="1000" required min="0" max="1000000000000.0" step="any" inputmode="decimal"></div><div class="field"><label for="monthly">Monthly contribution ($)</label><input id="monthly" name="monthly" type="number" value="300" required min="0" max="1000000000000.0" step="any" inputmode="decimal"></div><div class="field"><label for="rate">Assumed annual return (%)</label><input id="rate" name="rate" type="number" value="8" required min="-99" max="100" step="any" inputmode="decimal"></div><div class="field"><label for="years">Years to grow</label><input id="years" name="years" type="number" value="10" required min="0.08333333333333333" max="100" step="any" inputmode="decimal"></div></div>
+<div class="actions"><button type="submit" class="btn-calc">Calculate</button><button type="reset" class="btn-reset">Reset</button></div>
+<p id="error" class="error" role="alert" hidden></p>
+</form><noscript><p>Enable JavaScript to use this calculator. The method is explained below.</p></noscript></section>
+<section class="card result-panel" aria-labelledby="results-heading"><h2 id="results-heading">Your estimate</h2>
+<div id="result" role="status" aria-live="polite" aria-atomic="true" hidden><dl><div class="primary-result"><dt>Projected balance</dt><dd data-key="balance" data-format="money">—</dd></div><div class="metric"><dt>Total contributed</dt><dd data-key="contributed" data-format="money">—</dd></div><div class="metric"><dt>Projected growth or loss</dt><dd data-key="growth" data-format="money">—</dd></div></dl></div>
+<p class="notice">Hypothetical return compounded monthly, with deposits at month end. Returns can be negative; fees, inflation and taxes are excluded.</p></section>
+</div>
+<article class="card guide"><h2>Why Compound Interest Accelerates Over Time</h2>
     <p>Unlike simple interest—which only pays returns on your original deposit—compound interest earns returns on both your principal and your accumulated interest. The longer your money stays invested, the steeper the growth curve becomes.</p>
     <h3>Real-World Example</h3>
-    <p>If you start with <strong>$1,000</strong> and invest <strong>$300 per month</strong> at an <strong>8% average annual return</strong> compounded monthly:</p>
+    <p>If you start with <strong>$1,000</strong> and invest <strong>$300 per month</strong> at an <strong>8% hypothetical annual return</strong> compounded monthly with end-of-month deposits:</p>
     <ul>
-      <li><strong>After 10 years:</strong> Your balance reaches <strong>$57,077</strong> ($37,000 contributed + $20,077 in compound growth).</li>
-      <li><strong>After 20 years:</strong> Your balance reaches <strong>$181,632</strong> ($73,000 contributed + $108,632 in compound growth).</li>
+      <li><strong>After 10 years:</strong> Your balance reaches <strong>$57,103</strong> ($37,000 contributed + $20,103 in compound growth).</li>
+      <li><strong>After 20 years:</strong> Your balance reaches <strong>$181,633</strong> ($73,000 contributed + $108,633 in compound growth).</li>
     </ul>
-    <p>Notice that in the second 10-year period, your money earns more in compound interest alone than everything you contributed over the entire 20 years.</p>
-  </div>
-</div>
-
-<footer>
-  <p><a href="index.html">Home</a> | <a href="about.html">About Us</a> | <a href="privacy.html">Privacy Policy</a> | <a href="contact.html">Contact</a></p>
-  <p>&copy; 2026 Habari Calculators (calc.habari.uk). All rights reserved.</p>
-</footer>
-
-<script>
-function calcCompound() {
-  const initial = parseFloat(document.getElementById('ci-initial').value) || 0;
-  const monthly = parseFloat(document.getElementById('ci-monthly').value) || 0;
-  const rate = (parseFloat(document.getElementById('ci-rate').value) || 0) / 100;
-  const years = parseFloat(document.getElementById('ci-years').value) || 0;
-
-  let balance = initial;
-  const months = years * 12;
-  const monthlyRate = rate / 12;
-
-  for (let i = 0; i < months; i++) {
-    balance = (balance + monthly) * (1 + monthlyRate);
-  }
-  const totalContributed = initial + (monthly * months);
-  const interestEarned = balance - totalContributed;
-
-  const box = document.getElementById('ci-result');
-  box.style.display = 'block';
-  box.innerHTML = `<h3>Projected Future Value: $${balance.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</h3>
-    <p>Total Cash Contributed: <strong>$${totalContributed.toLocaleString(undefined, {maximumFractionDigits: 0})}</strong> | Total Compound Earnings: <strong>$${interestEarned.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></p>`;
-}
-</script>
+    <p>The final balance depends on assumed returns, which can fluctuate and may be negative. This example is not a forecast.</p></article>
+<section class="related"><h2>Related calculators</h2><ul><li><a href="mortgage-calculator.html">Mortgage payment calculator</a></li><li><a href="loan-calculator.html">Loan payment calculator</a></li><li><a href="salary-calculator.html">Hourly to salary calculator</a></li></ul></section>
+</main>
+<footer><nav aria-label="Footer navigation"><a href="index.html">All calculators</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav><p>© 2026 Habari Calculators. All rights reserved.</p></footer>
 </body>
 </html>

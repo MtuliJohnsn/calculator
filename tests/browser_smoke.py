@@ -1,0 +1,68 @@
+"""Optional browser smoke test: python3 -m pip install playwright; playwright install chromium.
+Set CHROMIUM_PATH to use an already installed Chromium binary.
+"""
+import os
+from pathlib import Path
+from threading import Thread
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from functools import partial
+from playwright.sync_api import sync_playwright
+ROOT=Path(__file__).resolve().parents[1]
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self,*args):pass
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(ROOT)))
+Thread(target=server.serve_forever,daemon=True).start()
+base=f'http://127.0.0.1:{server.server_port}/'
+try:
+    with sync_playwright() as p:
+        options={'headless':True}
+        if os.environ.get('CHROMIUM_PATH'):options['executable_path']=os.environ['CHROMIUM_PATH']
+        browser=p.chromium.launch(**options)
+        page=browser.new_page(viewport={'width':1440,'height':960})
+        errors=[]
+        page.on('pageerror',lambda error:errors.append(str(error)))
+        page.goto(base)
+        cards=page.locator('.tool-card')
+        assert cards.count()==16
+        paths=[a.get_attribute('href') for a in cards.all()]
+        page.locator('#tool-search').fill('mortgage')
+        assert page.locator('.tool-card:visible').count()==1
+        page.locator('#clear-search').click()
+        assert page.locator('.tool-card:visible').count()==16
+        if os.environ.get('SCREENSHOT_DIR'):
+            page.screenshot(path=str(Path(os.environ['SCREENSHOT_DIR'])/'home.png'),full_page=True)
+        for path in paths+['discount-calculator.htm']:
+            assert page.goto(base+path).status==200,path
+            assert page.locator('#result').is_visible(),path
+            assert '—' not in page.locator('#result').inner_text(),path
+            assert page.locator('form button[type=submit]').is_visible(),path
+            first=page.locator('form input').first
+            initial=first.input_value()
+            first.fill('')
+            assert not page.locator('#result').is_visible(),path
+            page.locator('form button[type=submit]').click()
+            assert not page.locator('#result').is_visible(),path
+            first.fill(initial)
+            page.locator('form button[type=submit]').click()
+            assert page.locator('#result').is_visible(),path
+            page.locator('form button[type=reset]').click()
+            page.locator('#result').wait_for(state='visible')
+        page.goto(base+'mortgage-calculator.html')
+        if os.environ.get('SCREENSHOT_DIR'):
+            page.screenshot(path=str(Path(os.environ['SCREENSHOT_DIR'])/'mortgage.png'),full_page=True)
+        page.locator('#down').fill('300001')
+        page.locator('form button[type=submit]').click()
+        assert page.locator('#error').is_visible()
+        assert not page.locator('#result').is_visible()
+        page.set_viewport_size({'width':375,'height':800})
+        for path in ['']+paths+['about.html','contact.html','privacy.html']:
+            page.goto(base+path)
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),path
+        page.goto(base+'mortgage-calculator.html')
+        if os.environ.get('SCREENSHOT_DIR'):
+            page.screenshot(path=str(Path(os.environ['SCREENSHOT_DIR'])/'mobile.png'),full_page=True)
+        assert not errors,errors
+        browser.close()
+        print('Browser smoke passed: 16 calculators + legacy discount URL, search, calculate/reset/validation, mobile overflow, no JS errors.')
+finally:
+    server.shutdown()

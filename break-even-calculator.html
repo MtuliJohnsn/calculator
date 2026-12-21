@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Break-even calculator | Habari Calculators</title>
+<meta name="description" content="Estimate how many units you need to sell to cover fixed and per-unit costs.">
+<link rel="canonical" href="https://calc.habari.uk/break-even-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Break-even calculator | Habari Calculators">
+<meta property="og:description" content="Estimate how many units you need to sell to cover fixed and per-unit costs.">
+<meta property="og:url" content="https://calc.habari.uk/break-even-calculator.html">
+<meta property="og:site_name" content="Habari Calculators">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="style.css">
+<script src="calculators.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="nav-wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">＋</span>Habari Calculators</a><nav aria-label="Main navigation"><a href="index.html">Calculators</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav></div></header>
+<main id="main" class="container">
+<p class="breadcrumb"><a href="index.html">All calculators</a> / Business</p>
+<div class="page-heading"><h1>Break-even calculator</h1><p>Estimate how many units you need to sell to cover fixed and per-unit costs.</p></div>
+<div class="calc-layout">
+<section class="card"><h2>Enter your values</h2>
+<form data-calculator="breakeven">
+<div class="grid"><div class="field"><label for="fixed">Fixed costs ($)</label><input id="fixed" name="fixed" type="number" value="1000" required min="0" max="1000000000000.0" step="any" inputmode="decimal"></div><div class="field"><label for="variable">Variable cost per unit ($)</label><input id="variable" name="variable" type="number" value="15" required min="0" max="1000000000000.0" step="any" inputmode="decimal"></div><div class="field"><label for="price">Selling price per unit ($)</label><input id="price" name="price" type="number" value="40" required min="0" max="1000000000000.0" step="any" inputmode="decimal"></div></div>
+<div class="actions"><button type="submit" class="btn-calc">Calculate</button><button type="reset" class="btn-reset">Reset</button></div>
+<p id="error" class="error" role="alert" hidden></p>
+</form><noscript><p>Enable JavaScript to use this calculator. The method is explained below.</p></noscript></section>
+<section class="card result-panel" aria-labelledby="results-heading"><h2 id="results-heading">Your estimate</h2>
+<div id="result" role="status" aria-live="polite" aria-atomic="true" hidden><dl><div class="primary-result"><dt>Units to break even</dt><dd data-key="units" data-format="number">—</dd></div><div class="metric"><dt>Revenue at that unit count</dt><dd data-key="revenue" data-format="money">—</dd></div><div class="metric"><dt>Contribution per unit</dt><dd data-key="contribution" data-format="money">—</dd></div></dl></div>
+<p class="notice">Assumes a constant selling price and variable cost. Include fees and shipping in costs where applicable.</p></section>
+</div>
+<article class="card guide"><h2>Find your break-even point</h2><p>Subtract the variable cost per unit from the selling price to get the contribution toward fixed costs. Divide fixed costs by that contribution and round up to a whole unit. A selling price at or below variable cost cannot recover positive fixed costs through sales volume.</p><h3>Example</h3><p>With $1,000 in fixed costs, a $40 selling price and $15 variable cost, each sale contributes $25. You need 40 units and $1,600 revenue to cover those costs. Additional expenses or discounts will change the result.</p></article>
+<section class="related"><h2>Related calculators</h2><ul><li><a href="freelance-rate.html">Freelance hourly rate</a></li><li><a href="profit-margin.html">Profit margin &amp; markup calculator</a></li></ul></section>
+</main>
+<footer><nav aria-label="Footer navigation"><a href="index.html">All calculators</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav><p>© 2026 Habari Calculators. All rights reserved.</p></footer>
+</body>
+</html>

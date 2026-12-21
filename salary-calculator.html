@@ -1,42 +1,39 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free Hourly to Salary Paycheck Calculator | Habari Calculators</title>
-  <meta name="description" content="Convert an hourly wage into weekly, biweekly, monthly, and annual gross salary based on your weekly hours and paid weeks per year." />
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hourly to salary calculator | Habari Calculators</title>
+<meta name="description" content="Convert hourly pay into weekly, biweekly, monthly and yearly gross income.">
+<link rel="canonical" href="https://calc.habari.uk/salary-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hourly to salary calculator | Habari Calculators">
+<meta property="og:description" content="Convert hourly pay into weekly, biweekly, monthly and yearly gross income.">
+<meta property="og:url" content="https://calc.habari.uk/salary-calculator.html">
+<meta property="og:site_name" content="Habari Calculators">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="style.css">
+<script src="calculators.js" defer></script>
+<script src="app.js" defer></script>
 </head>
 <body>
-<header>
-  <div class="nav-wrap">
-    <a href="index.html" class="brand">Habari Calculators</a>
-    <nav>
-      <a href="index.html">Home</a>
-      <a href="freelance-rate.html">Freelance Rate</a>
-      <a href="mortgage-calculator.html">Mortgage</a>
-      <a href="salary-calculator.html" class="active">Salary</a>
-      <a href="credit-card-payoff.html">Debt Payoff</a>
-      <a href="bmi-calculator.html">BMI</a>
-    </nav>
-  </div>
-</header>
-
-<div class="container">
-  <div class="card">
-    <h1>Hourly to Salary Paycheck Calculator</h1>
-    <p>Convert any hourly wage into equivalent weekly, biweekly, monthly, and yearly gross income.</p>
-    <div class="grid">
-      <div class="field"><label>Hourly Wage ($)</label><input type="number" id="sal-hourly" step="0.25" value="25.00" /></div>
-      <div class="field"><label>Hours Worked Per Week</label><input type="number" id="sal-hours" value="40" /></div>
-      <div class="field"><label>Paid Weeks Per Year</label><input type="number" id="sal-weeks" value="52" /></div>
-    </div>
-    <button class="btn-calc" onclick="calcSalary()">Convert Hourly to Salary</button>
-    <div id="sal-result" class="result-box"></div>
-  </div>
-
-  <div class="card">
-    <h2>How to Convert Hourly Pay to Annual Salary</h2>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="nav-wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">＋</span>Habari Calculators</a><nav aria-label="Main navigation"><a href="index.html">Calculators</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav></div></header>
+<main id="main" class="container">
+<p class="breadcrumb"><a href="index.html">All calculators</a> / Money</p>
+<div class="page-heading"><h1>Hourly to salary calculator</h1><p>Convert hourly pay into weekly, biweekly, monthly and yearly gross income.</p></div>
+<div class="calc-layout">
+<section class="card"><h2>Enter your values</h2>
+<form data-calculator="salary">
+<div class="grid"><div class="field"><label for="rate">Hourly wage ($)</label><input id="rate" name="rate" type="number" value="25" required min="0" max="1000000000000.0" step="any" inputmode="decimal"></div><div class="field"><label for="hours">Hours per week</label><input id="hours" name="hours" type="number" value="40" required min="0" max="168" step="any" inputmode="decimal"></div><div class="field"><label for="weeks">Paid weeks per year</label><input id="weeks" name="weeks" type="number" value="52" required min="0" max="52" step="any" inputmode="decimal"></div></div>
+<div class="actions"><button type="submit" class="btn-calc">Calculate</button><button type="reset" class="btn-reset">Reset</button></div>
+<p id="error" class="error" role="alert" hidden></p>
+</form><noscript><p>Enable JavaScript to use this calculator. The method is explained below.</p></noscript></section>
+<section class="card result-panel" aria-labelledby="results-heading"><h2 id="results-heading">Your estimate</h2>
+<div id="result" role="status" aria-live="polite" aria-atomic="true" hidden><dl><div class="primary-result"><dt>Annual gross pay</dt><dd data-key="annual" data-format="money">—</dd></div><div class="metric"><dt>Average monthly pay</dt><dd data-key="monthly" data-format="money">—</dd></div><div class="metric"><dt>Two paid weeks</dt><dd data-key="biweekly" data-format="money">—</dd></div><div class="metric"><dt>One paid week</dt><dd data-key="weekly" data-format="money">—</dd></div></dl></div>
+<p class="notice">Gross pay before deductions. Does not include overtime premiums, bonuses or taxes.</p></section>
+</div>
+<article class="card guide"><h2>How to Convert Hourly Pay to Annual Salary</h2>
     <p>When comparing an hourly job offer against a salaried position, multiply your hourly rate by your weekly hours and the number of paid weeks per year (typically <strong>52 weeks</strong> if you receive paid time off, or <strong>50 weeks</strong> if you take two weeks of unpaid vacation).</p>
     <h3>Quick Conversion Benchmarks (40 Hours/Week × 52 Weeks)</h3>
     <ul>
@@ -44,31 +41,9 @@
       <li><strong>$20.00 / hour</strong> = $800/week = <strong>$41,600 / year</strong></li>
       <li><strong>$25.00 / hour</strong> = $1,000/week = <strong>$52,000 / year</strong></li>
       <li><strong>$35.00 / hour</strong> = $1,400/week = <strong>$72,800 / year</strong></li>
-    </ul>
-  </div>
-</div>
-
-<footer>
-  <p><a href="index.html">Home</a> | <a href="about.html">About Us</a> | <a href="privacy.html">Privacy Policy</a> | <a href="contact.html">Contact</a></p>
-  <p>&copy; 2026 Habari Calculators (calc.habari.uk). All rights reserved.</p>
-</footer>
-
-<script>
-function calcSalary() {
-  const rate = parseFloat(document.getElementById('sal-hourly').value) || 0;
-  const hrs = parseFloat(document.getElementById('sal-hours').value) || 0;
-  const wks = parseFloat(document.getElementById('sal-weeks').value) || 52;
-
-  const weekly = rate * hrs;
-  const biweekly = weekly * 2;
-  const annual = weekly * wks;
-  const monthly = annual / 12;
-
-  const box = document.getElementById('sal-result');
-  box.style.display = 'block';
-  box.innerHTML = `<h3>Annual Gross Salary: $${annual.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} / yr</h3>
-    <p>Monthly: <strong>$${monthly.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong> | Biweekly: <strong>$${biweekly.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong> | Weekly: <strong>$${weekly.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></p>`;
-}
-</script>
+    </ul></article>
+<section class="related"><h2>Related calculators</h2><ul><li><a href="mortgage-calculator.html">Mortgage payment calculator</a></li><li><a href="loan-calculator.html">Loan payment calculator</a></li><li><a href="credit-card-payoff.html">Credit card payoff calculator</a></li></ul></section>
+</main>
+<footer><nav aria-label="Footer navigation"><a href="index.html">All calculators</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav><p>© 2026 Habari Calculators. All rights reserved.</p></footer>
 </body>
 </html>

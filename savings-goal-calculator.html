@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Savings goal calculator | Habari Calculators</title>
+<meta name="description" content="Estimate the remaining amount, progress and time to reach a personal savings target.">
+<link rel="canonical" href="https://calc.habari.uk/savings-goal-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Savings goal calculator | Habari Calculators">
+<meta property="og:description" content="Estimate the remaining amount, progress and time to reach a personal savings target.">
+<meta property="og:url" content="https://calc.habari.uk/savings-goal-calculator.html">
+<meta property="og:site_name" content="Habari Calculators">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="style.css">
+<script src="calculators.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="nav-wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">＋</span>Habari Calculators</a><nav aria-label="Main navigation"><a href="index.html">Calculators</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav></div></header>
+<main id="main" class="container">
+<p class="breadcrumb"><a href="index.html">All calculators</a> / Money</p>
+<div class="page-heading"><h1>Savings goal calculator</h1><p>Estimate the remaining amount, progress and time to reach a personal savings target.</p></div>
+<div class="calc-layout">
+<section class="card"><h2>Enter your values</h2>
+<form data-calculator="savings">
+<div class="grid"><div class="field"><label for="target">Savings target ($)</label><input id="target" name="target" type="number" value="5000" required min="0" max="1000000000000.0" step="any" inputmode="decimal"></div><div class="field"><label for="saved">Already saved ($)</label><input id="saved" name="saved" type="number" value="500" required min="0" max="1000000000000.0" step="any" inputmode="decimal"></div><div class="field"><label for="contribution">Monthly contribution ($)</label><input id="contribution" name="contribution" type="number" value="250" required min="0" max="1000000000000.0" step="any" inputmode="decimal"></div></div>
+<div class="actions"><button type="submit" class="btn-calc">Calculate</button><button type="reset" class="btn-reset">Reset</button></div>
+<p id="error" class="error" role="alert" hidden></p>
+</form><noscript><p>Enable JavaScript to use this calculator. The method is explained below.</p></noscript></section>
+<section class="card result-panel" aria-labelledby="results-heading"><h2 id="results-heading">Your estimate</h2>
+<div id="result" role="status" aria-live="polite" aria-atomic="true" hidden><dl><div class="primary-result"><dt>Remaining to save</dt><dd data-key="remaining" data-format="money">—</dd></div><div class="metric"><dt>Estimated time</dt><dd data-key="months" data-format="months">—</dd></div><div class="metric"><dt>Goal progress</dt><dd data-key="progress" data-format="percent">—</dd></div></dl></div>
+<p class="notice">Assumes fixed monthly contributions, no withdrawals and no interest.</p></section>
+</div>
+<article class="card guide"><h2>Plan a savings goal</h2><p>Subtract your current savings from your goal to find the remaining amount. Divide it by your planned monthly contribution, rounding up to count the final deposit. If you have already reached your goal, the remaining amount and waiting time are zero.</p><h3>Example</h3><p>For a $5,000 goal with $500 saved, $4,500 remains. At $250 per month, it takes 18 months. Use the <a href="compound-interest.html">compound interest calculator</a> if you want to model an assumed return instead.</p></article>
+<section class="related"><h2>Related calculators</h2><ul><li><a href="mortgage-calculator.html">Mortgage payment calculator</a></li><li><a href="loan-calculator.html">Loan payment calculator</a></li><li><a href="salary-calculator.html">Hourly to salary calculator</a></li></ul></section>
+</main>
+<footer><nav aria-label="Footer navigation"><a href="index.html">All calculators</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav><p>© 2026 Habari Calculators. All rights reserved.</p></footer>
+</body>
+</html>

@@ -1,0 +1,93 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const c = require('../calculators.js');
+const close = (actual, expected, tolerance=.01) => assert.ok(Math.abs(actual-expected)<tolerance, actual+" != "+expected);
+test('freelance rate deducts expenses before estimated tax',()=>{
+  const v=c.freelance({net:60000,expenses:5000,tax:25,hours:30,weeks:48});
+  close(v.gross,85000);close(v.hourly,59.02778);assert.equal(v.totalHours,1440);
+  assert.throws(()=>c.freelance({net:1,expenses:0,tax:100,hours:10,weeks:52}));
+});
+test('loan payment handles amortization and zero-rate loans',()=>{
+  close(c.loan({principal:20000,rate:6.5,years:5}).monthly,391.322964);
+  assert.deepEqual(c.loan({principal:1200,rate:0,years:1}),{monthly:100,total:1200,interest:0});
+  assert.throws(()=>c.loan({principal:100,rate:0,years:0}));
+  assert.throws(()=>c.loan({principal:100,rate:5,years:1.01}));
+});
+test('mortgage totals all monthly housing expenses',()=>{
+  const v=c.mortgage({price:120000,down:24000,rate:0,years:10,tax:1200,insurance:600,hoa:25,pmi:10});
+  assert.equal(v.pi,800);assert.equal(v.monthly,985);
+  assert.throws(()=>c.mortgage({price:100,down:101,rate:0,years:1,tax:0,insurance:0,hoa:0,pmi:0}));
+});
+test('salary uses paid weeks and permits zero hours',()=>{
+  assert.equal(c.salary({rate:25,hours:40,weeks:52}).annual,52000);
+  assert.equal(c.salary({rate:25,hours:40,weeks:0}).annual,0);
+});
+test('credit payoff includes partial final payment, and rejects non-amortizing balances',()=>{
+  const v=c.credit({balance:5000,apr:21.9,payment:200});
+  assert.equal(v.months,34);close(v.interest,1738.014949);
+  assert.deepEqual(c.credit({balance:100,apr:0,payment:30}),{months:4,interest:0,total:100});
+  assert.deepEqual(c.credit({balance:0,apr:20,payment:100}),{months:0,interest:0,total:0});
+  assert.throws(()=>c.credit({balance:5000,apr:24,payment:100}));
+  assert.throws(()=>c.credit({balance:15000,apr:0,payment:1}),/100 years/);
+});
+test('compound growth uses end-of-month contributions and zero/negative rates',()=>{
+  close(c.compound({initial:1000,monthly:300,rate:8,years:10}).balance,57103.450789);
+  assert.equal(c.compound({initial:1000,monthly:100,rate:0,years:1}).balance,2200);
+  assert.ok(c.compound({initial:1000,monthly:0,rate:-5,years:1}).growth<0);
+});
+test('emergency fund handles reached targets and zero contributions',()=>{
+  assert.deepEqual(c.emergency({expenses:2500,months:6,saved:2000,contribution:300}),{target:15000,remaining:13000,months:44});
+  assert.equal(c.emergency({expenses:10,months:6,saved:90,contribution:0}).months,0);
+  assert.equal(c.emergency({expenses:10,months:6,saved:0,contribution:0}).months,null);
+});
+test('profit margin and markup distinguish undefined denominators and losses',()=>{
+  const v=c.profit({cost:25,price:60});close(v.profit,35);close(v.margin,58.3333);close(v.markup,140);
+  assert.equal(c.profit({cost:0,price:10}).markup,null);
+  assert.equal(c.profit({cost:10,price:0}).margin,null);
+  assert.equal(c.profit({cost:10,price:5}).margin,-100);
+});
+test('discount then tax, full discount and invalid negative values',()=>{
+  close(c.discount({price:120,discount:20,tax:7}).total,102.72);
+  assert.equal(c.discount({price:120,discount:100,tax:7}).total,0);
+  assert.throws(()=>c.discount({price:120,discount:110,tax:7}));
+  assert.throws(()=>c.discount({price:-10,discount:10,tax:0}));
+});
+test('tip split distributes cents accurately',()=>{
+  const v=c.tip({bill:10,tip:15,people:3});assert.equal(v.total,11.5);assert.equal(v.share,3.83);assert.equal(v.extra,1);assert.equal(v.highShare,3.84);
+  close(v.share*2+v.highShare,v.total);
+  assert.throws(()=>c.tip({bill:10,tip:15,people:0}));
+});
+test('BMI rejects zero or invalid measurements',()=>{
+  close(c.bmi({feet:5,inches:9,weight:165}).bmi,24.36484,.02);
+  assert.throws(()=>c.bmi({feet:5,inches:9,weight:0}));
+  assert.throws(()=>c.bmi({feet:0,inches:0,weight:165}));
+});
+test('calendar age handles month end, leap day, DST, future birth and invalid dates',()=>{
+  assert.deepEqual(c.age({birth:'2000-01-31',target:'2000-03-01'}),{years:0,months:1,days:1,totalDays:30});
+  assert.deepEqual(c.age({birth:'2000-02-29',target:'2001-02-28'}),{years:1,months:0,days:0,totalDays:365});
+  assert.equal(c.age({birth:'2024-03-09',target:'2024-03-11'}).totalDays,2);
+  assert.throws(()=>c.age({birth:'2024-02-30',target:'2025-01-01'}));
+  assert.throws(()=>c.age({birth:'2025-01-01',target:'2024-01-01'}));
+});
+test('percentage change covers increases, decreases and zero original',()=>{
+  assert.equal(c.percentage({original:100,next:125}).change,25);
+  assert.equal(c.percentage({original:125,next:100}).change,-20);
+  assert.throws(()=>c.percentage({original:0,next:100}));
+});
+test('break-even rounds up and rejects nonpositive unit contribution',()=>{
+  assert.deepEqual(c.breakeven({fixed:101,variable:15,price:40}),{units:5,revenue:200,contribution:25});
+  assert.throws(()=>c.breakeven({fixed:100,variable:40,price:40}));
+});
+test('savings goal handles target, zero contribution and already reached',()=>{
+  assert.deepEqual(c.savings({target:5000,saved:500,contribution:250}),{remaining:4500,months:18,progress:10});
+  assert.equal(c.savings({target:100,saved:0,contribution:0}).months,null);
+  assert.equal(c.savings({target:100,saved:120,contribution:0}).months,0);
+});
+test('unit price compares common units with ties and invalid quantities',()=>{
+  assert.equal(c.unitprice({priceA:4.5,sizeA:12,priceB:6,sizeB:20}).better,'Option B');
+  assert.equal(c.unitprice({priceA:5,sizeA:10,priceB:10,sizeB:20}).better,'Same unit price');
+  assert.throws(()=>c.unitprice({priceA:4,sizeA:0,priceB:6,sizeB:20}));
+});
+test('missing, NaN and infinite numeric values are rejected',()=>{
+  for (const rate of [undefined,NaN,Infinity,'25']) assert.throws(()=>c.salary({rate,hours:40,weeks:52}));
+});
