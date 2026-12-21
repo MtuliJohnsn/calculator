@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Sale Discount & Sales Tax Calculator | SmartMoney Tools</title>
+  <meta name="description" content="Calculate final checkout prices after percentage discounts and local sales tax." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <div class="nav-wrap">
+    <a href="index.html" class="brand">SmartMoney Tools</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="freelance-rate.html">Freelance Rate</a>
+      <a href="loan-calculator.html">Loan Payment</a>
+      <a href="compound-interest.html">Compound Interest</a>
+      <a href="profit-margin.html">Profit Margin</a>
+      <a href="discount-calculator.html" class="active">Discount &amp; Tax</a>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <div class="card">
+    <h1>Sale Discount &amp; Sales Tax Calculator</h1>
+    <p>Find out how much you save on a sale item and your exact final total after sales tax.</p>
+    <div class="grid">
+      <div class="field"><label>Original Price ($)</label><input type="number" id="dc-price" step="0.01" value="120" /></div>
+      <div class="field"><label>Discount (%)</label><input type="number" id="dc-off" step="0.1" value="20" /></div>
+      <div class="field"><label>Sales Tax (%)</label><input type="number" id="dc-tax" step="0.1" value="7" /></div>
+    </div>
+    <button class="btn-calc" onclick="calcDiscount()">Calculate Final Price</button>
+    <div id="dc-result" class="result-box"></div>
+  </div>
+
+  <div class="card">
+    <h2>How Discounts and Sales Tax Are Calculated</h2>
+    <p>In almost all retail jurisdictions, percentage discounts are deducted from the item's sticker price first, and state or local sales tax is calculated on the reduced subtotal—not the original full price.</p>
+    <h3>Step-by-Step Example</h3>
+    <ul>
+      <li><strong>Step 1 (Calculate Savings):</strong> On a <strong>$120.00</strong> item with a <strong>20%</strong> discount, multiply <code>$120 × 0.20 = $24.00</code> saved.</li>
+      <li><strong>Step 2 (Discounted Subtotal):</strong> Subtract your savings: <code>$120.00 – $24.00 = $96.00</code>.</li>
+      <li><strong>Step 3 (Add Sales Tax):</strong> At a <strong>7%</strong> tax rate, multiply <code>$96.00 × 0.07 = $6.72</code> in tax, giving a final price of <strong>$102.72</strong>.</li>
+    </ul>
+  </div>
+</div>
+
+<footer>
+  <p><a href="index.html">Home</a> | <a href="about.html">About Us</a> | <a href="privacy.html">Privacy Policy</a> | <a href="contact.html">Contact</a></p>
+  <p>&copy; 2026 SmartMoney Tools. All rights reserved.</p>
+</footer>
+
+<script>
+function calcDiscount() {
+  const price = parseFloat(document.getElementById('dc-price').value) || 0;
+  const off = (parseFloat(document.getElementById('dc-off').value) || 0) / 100;
+  const tax = (parseFloat(document.getElementById('dc-tax').value) || 0) / 100;
+
+  const saved = price * off;
+  const discounted = price - saved;
+  const taxAmount = discounted * tax;
+  const finalPrice = discounted + taxAmount;
+
+  const box = document.getElementById('dc-result');
+  box.style.display = 'block';
+  box.innerHTML = `<h3>Final Price: $${finalPrice.toFixed(2)}</h3>
+    <p>You save <strong>$${saved.toFixed(2)}</strong> (${(off * 100).toFixed(0)}% off). Discounted Subtotal: $${discounted.toFixed(2)} + $${taxAmount.toFixed(2)} sales tax.</p>`;
+}
+</script>
+</body>
+</html>
