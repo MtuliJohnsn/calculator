@@ -35,3 +35,11 @@ test('security headers and retired contact endpoint', async () => {
  assert.equal(r.headers.get('x-frame-options'),'SAMEORIGIN');
  assert.equal((await worker.fetch(new Request('https://calculator.habari.uk/api/contact'),env)).status,404);
 });
+
+test('duplicate page URLs redirect to canonical pages preserving useful parameters', async () => {
+ for (const [from,to] of [['/index.html','/'],['/discount-calculator.htm','/discount-calculator.html']]) {
+  const response=await worker.fetch(new Request('https://calculator.habari.uk'+from+'?utm_source=test&value=5'),{});
+  assert.equal(response.status,301);
+  assert.equal(response.headers.get('location'),'https://calculator.habari.uk'+to+'?value=5');
+ }
+});

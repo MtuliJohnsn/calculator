@@ -8,6 +8,11 @@ export default {
       for (const key of [...url.searchParams.keys()]) {
         if (tracking.test(key)) { url.searchParams.delete(key); changed = true; }
       }
+      const canonical = {"/index.html":"/","/discount-calculator.htm":"/discount-calculator.html"};
+      if (Object.hasOwn(canonical,url.pathname)) {
+        url.pathname = canonical[url.pathname];
+        return Response.redirect(url.href, 301);
+      }
       if (changed) return Response.redirect(url.href, 302);
     }
     if (url.pathname === "/") {
