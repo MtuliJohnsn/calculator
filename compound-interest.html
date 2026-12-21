@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Compound Interest & Savings Calculator | SmartMoney Tools</title>
+  <meta name="description" content="Calculate how your initial deposit and monthly savings grow over time with compound interest." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <div class="nav-wrap">
+    <a href="index.html" class="brand">SmartMoney Tools</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="freelance-rate.html">Freelance Rate</a>
+      <a href="loan-calculator.html">Loan Payment</a>
+      <a href="compound-interest.html" class="active">Compound Interest</a>
+      <a href="profit-margin.html">Profit Margin</a>
+      <a href="discount-calculator.html">Discount &amp; Tax</a>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <div class="card">
+    <h1>Compound Interest &amp; Savings Growth Calculator</h1>
+    <p>See how consistent monthly deposits compound over time to build long-term wealth.</p>
+    <div class="grid">
+      <div class="field"><label>Initial Deposit ($)</label><input type="number" id="ci-initial" value="1000" /></div>
+      <div class="field"><label>Monthly Contribution ($)</label><input type="number" id="ci-monthly" value="300" /></div>
+      <div class="field"><label>Annual Return Rate (%)</label><input type="number" id="ci-rate" step="0.1" value="8" /></div>
+      <div class="field"><label>Years to Grow</label><input type="number" id="ci-years" value="10" /></div>
+    </div>
+    <button class="btn-calc" onclick="calcCompound()">Calculate Future Balance</button>
+    <div id="ci-result" class="result-box"></div>
+  </div>
+
+  <div class="card">
+    <h2>Why Compound Interest Accelerates Over Time</h2>
+    <p>Unlike simple interest—which only pays returns on your original deposit—compound interest earns returns on both your principal and your accumulated interest. The longer your money stays invested, the steeper the growth curve becomes.</p>
+    <h3>Real-World Example</h3>
+    <p>If you start with <strong>$1,000</strong> and invest <strong>$300 per month</strong> at an <strong>8% average annual return</strong> compounded monthly:</p>
+    <ul>
+      <li><strong>After 10 years:</strong> Your balance reaches <strong>$57,077</strong> ($37,000 contributed + $20,077 in compound growth).</li>
+      <li><strong>After 20 years:</strong> Your balance reaches <strong>$181,632</strong> ($73,000 contributed + $108,632 in compound growth).</li>
+    </ul>
+    <p>Notice that in the second 10-year period, your money earns more in compound interest alone than everything you contributed over the entire 20 years.</p>
+  </div>
+</div>
+
+<footer>
+  <p><a href="index.html">Home</a> | <a href="about.html">About Us</a> | <a href="privacy.html">Privacy Policy</a> | <a href="contact.html">Contact</a></p>
+  <p>&copy; 2026 SmartMoney Tools. All rights reserved.</p>
+</footer>
+
+<script>
+function calcCompound() {
+  const initial = parseFloat(document.getElementById('ci-initial').value) || 0;
+  const monthly = parseFloat(document.getElementById('ci-monthly').value) || 0;
+  const rate = (parseFloat(document.getElementById('ci-rate').value) || 0) / 100;
+  const years = parseFloat(document.getElementById('ci-years').value) || 0;
+
+  let balance = initial;
+  const months = years * 12;
+  const monthlyRate = rate / 12;
+
+  for (let i = 0; i < months; i++) {
+    balance = (balance + monthly) * (1 + monthlyRate);
+  }
+  const totalContributed = initial + (monthly * months);
+  const interestEarned = balance - totalContributed;
+
+  const box = document.getElementById('ci-result');
+  box.style.display = 'block';
+  box.innerHTML = `<h3>Projected Future Value: $${balance.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</h3>
+    <p>Total Cash Contributed: <strong>$${totalContributed.toLocaleString(undefined, {maximumFractionDigits: 0})}</strong> | Total Compound Earnings: <strong>$${interestEarned.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></p>`;
+}
+</script>
+</body>
+</html>
