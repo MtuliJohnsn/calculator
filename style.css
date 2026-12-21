@@ -75,3 +75,52 @@ footer{border-top:1px solid var(--border);background:white;padding:1.75rem clamp
 footer nav{justify-content:center}footer p{font-size:.85rem;margin:.75rem 0 0}
 @media(max-width:720px){.calc-layout{grid-template-columns:1fr}.nav-wrap{align-items:flex-start}.nav-wrap nav{gap:1rem}.hero{border-radius:1rem}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Modern calculator workspace: shared across every page. */
+:root{--ink:#14233d;--muted:#52627a;--green:#1859c9;--deep:#17479b;--paper:#f3f6fc;--border:#dce4f0;--mint:#edf4ff;--white:#fff}
+body{background:radial-gradient(ellipse at top right,#e4edff 0,transparent 42rem),var(--paper)}
+header{background:#fff;border-bottom:1px solid var(--border)}
+.nav-wrap,.container{max-width:1240px}
+.brand-mark{background:linear-gradient(145deg,#2468e8,#153b91);box-shadow:0 4px 12px #1859c933}
+.nav-wrap nav a{padding:.4rem .55rem;border-radius:.5rem}
+.nav-wrap nav a[aria-current],.nav-wrap nav a:hover{background:#edf4ff;text-decoration:none}
+.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 100% 0%,#365fba 0,transparent 55%),linear-gradient(125deg,#101e3c,#183d80);border-radius:1.6rem;box-shadow:0 20px 48px #163a8024;padding:clamp(1.5rem,5vw,4rem)}
+.hero:before{content:"CALCULATOR WORKSPACE";display:block;color:#b8d3ff;font-size:.75rem;font-weight:800;letter-spacing:.16em;margin-bottom:1.2rem}
+.hero h1{max-width:780px;font-size:clamp(2.1rem,5vw,4rem)}
+.hero p,.search-area label{color:#e0eaff}
+.search-area input{border:1px solid transparent;box-shadow:0 5px 20px #0b1b3c30}
+.search-area button{background:#dce9ff;color:#163c83}
+.categories{gap:.75rem}
+.categories a{padding:.65rem 1.15rem;box-shadow:0 2px 5px #14233d08}
+.categories a:hover{background:#e8f0ff;border-color:#a6bde8}
+.section-heading{margin-bottom:1rem}
+.section-heading h2{font-size:1.6rem}
+.tool-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1.1rem}
+.tool-card{padding:1.4rem;border-radius:1.1rem;box-shadow:0 4px 14px #14233d08;min-height:200px}
+.tool-card:before{content:"+";display:grid;place-items:center;width:2.65rem;height:2.65rem;border-radius:.8rem;background:#e9f0ff;color:#17479b;font-size:1.5rem;font-weight:750;margin-bottom:1rem}
+#money .tool-card:before{content:"$"}
+#business .tool-card:before{content:"%";background:#e6f5ee;color:#176748}
+#everyday .tool-card:before{content:"+";background:#f0eaff;color:#6540a5}
+.tool-card:hover{border-color:#83a6e9;transform:translateY(-3px);box-shadow:0 12px 28px #14233d15}
+.tool-card h3{font-size:1.15rem;letter-spacing:-.025em}
+.tool-card .open{margin-top:.5rem}
+.page-heading{padding:clamp(1.1rem,3vw,2rem);background:#fff;border:1px solid var(--border);border-radius:1.2rem;max-width:none}
+.page-heading p{margin-bottom:0}
+.card{border-radius:1.2rem;box-shadow:0 5px 20px #14233d08}
+.calc-layout{gap:1.3rem;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+.calc-layout>.card{padding:clamp(1.2rem,3vw,2rem)}
+input,textarea{border-color:#bdc9dc;border-radius:.75rem;padding:.85rem}
+input:hover,textarea:hover{border-color:#7694c8}
+.btn-calc,.btn-reset{border-radius:.75rem;padding:.85rem 1.2rem}
+.btn-calc{background:linear-gradient(120deg,#1859c9,#17479b);box-shadow:0 4px 12px #1859c926}
+.result-panel{background:linear-gradient(145deg,#14284e,#1b4080);border-color:#244e92;color:white}
+.result-panel h2,.result-panel dt,.result-panel .primary-result dt,.result-panel .notice{color:#dce9ff}
+.result-panel .metric,.result-panel .primary-result{border-color:#ffffff30}
+.result-panel .primary-result dd{color:white;font-size:clamp(1.8rem,4vw,3rem)}
+.guide{max-width:none}
+.guide p,.guide li{max-width:80ch}
+.related a{text-decoration:none;border-radius:.75rem}
+.related a:hover{background:#edf4ff}
+footer{background:#fff}
+@media(max-width:720px){.calc-layout{grid-template-columns:1fr}.hero{border-radius:1.15rem}.tool-card{min-height:0}.nav-wrap nav a{padding:.25rem}.section-heading h2{font-size:1.35rem}}
+@media(prefers-reduced-motion:reduce){.tool-card:hover{transform:none}}
