@@ -3,285 +3,73 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free Financial & Business Calculators | SmartMoney Tools</title>
-  <meta name="description" content="Free online calculators for freelance hourly rates, loan monthly payments, compound interest savings, profit margins, and shopping discounts." />
-  <style>
-    :root {
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
-      --accent-bg: #eff6ff;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-    }
-    header {
-      background: #0f172a;
-      color: #fff;
-      padding: 1.25rem 1rem;
-      text-align: center;
-    }
-    header h1 { font-size: 1.6rem; margin-bottom: 0.25rem; }
-    header p { color: #cbd5e1; font-size: 0.95rem; }
-    .container { max-width: 900px; margin: 1.5rem auto; padding: 0 1rem; }
-    
-    /* Navigation Tabs */
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 1.25rem;
-    }
-    .tab-btn {
-      flex: 1 1 150px;
-      padding: 0.75rem 0.5rem;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-      color: var(--muted);
-      transition: all 0.2s;
-    }
-    .tab-btn:hover { border-color: var(--primary); color: var(--primary); }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    /* Calculator Card */
-    .calc-panel { display: none; }
-    .calc-panel.active { display: block; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.5rem;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-      margin-bottom: 1.5rem;
-    }
-    .card h2 { font-size: 1.35rem; margin-bottom: 0.5rem; }
-    .card p.subtitle { color: var(--muted); margin-bottom: 1.25rem; font-size: 0.95rem; }
-    
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1rem;
-      margin-bottom: 1.25rem;
-    }
-    .field label {
-      display: block;
-      font-weight: 600;
-      font-size: 0.88rem;
-      margin-bottom: 0.35rem;
-    }
-    .field input {
-      width: 100%;
-      padding: 0.65rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 1rem;
-    }
-    .btn-calc {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 0.8rem 1.5rem;
-      border-radius: 8px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      width: 100%;
-    }
-    .btn-calc:hover { background: var(--primary-dark); }
-
-    .result-box {
-      margin-top: 1.25rem;
-      padding: 1rem;
-      background: var(--accent-bg);
-      border-left: 4px solid var(--primary);
-      border-radius: 8px;
-      display: none;
-    }
-    .result-box h3 { font-size: 1.15rem; color: var(--primary-dark); margin-bottom: 0.35rem; }
-    .result-box p { font-size: 0.95rem; color: var(--text); }
-
-    /* SEO & AdSense Approval Guide Section */
-    .guide-section {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.75rem;
-      margin-bottom: 2rem;
-    }
-    .guide-section h2 { font-size: 1.4rem; margin-bottom: 1rem; }
-    .guide-section h3 { font-size: 1.1rem; margin: 1.25rem 0 0.4rem; color: #1e293b; }
-    .guide-section p, .guide-section li { color: var(--muted); font-size: 0.96rem; margin-bottom: 0.6rem; }
-    .guide-section ul { padding-left: 1.25rem; }
-
-    footer {
-      text-align: center;
-      padding: 2rem 1rem;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
-    footer a { color: var(--primary); text-decoration: none; margin: 0 0.5rem; }
-  </style>
+  <title>SmartMoney Tools | Free Financial & Business Calculators</title>
+  <meta name="description" content="Free, accurate online calculators for freelance hourly rates, loan monthly payments, compound interest, profit margins, and discounts." />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-
 <header>
-  <h1>SmartMoney Free Calculators</h1>
-  <p>Fast, accurate financial &amp; business calculators—100% free, no signup required.</p>
+  <div class="nav-wrap">
+    <a href="index.html" class="brand">SmartMoney Tools</a>
+    <nav>
+      <a href="index.html" class="active">Home</a>
+      <a href="freelance-rate.html">Freelance Rate</a>
+      <a href="loan-calculator.html">Loan Payment</a>
+      <a href="compound-interest.html">Compound Interest</a>
+      <a href="profit-margin.html">Profit Margin</a>
+      <a href="discount-calculator.html">Discount &amp; Tax</a>
+    </nav>
+  </div>
 </header>
 
 <div class="container">
-  <!-- Tool Switcher Tabs -->
-  <div class="tabs">
-    <button class="tab-btn active" onclick="openTab('freelance', this)">1. Freelance Rate</button>
-    <button class="tab-btn" onclick="openTab('loan', this)">2. Loan Payment</button>
-    <button class="tab-btn" onclick="openTab('compound', this)">3. Compound Interest</button>
-    <button class="tab-btn" onclick="openTab('margin', this)">4. Profit Margin</button>
-    <button class="tab-btn" onclick="openTab('discount', this)">5. Discount &amp; %</button>
-  </div>
+  <div class="card">
+    <h1>Free Financial &amp; Business Calculators</h1>
+    <p>Make smarter pricing, borrowing, and saving decisions in seconds. Every calculator on SmartMoney Tools runs privately inside your browser—no signups, fees, or data tracking.</p>
 
-  <!-- 1. FREELANCE HOURLY RATE CALCULATOR -->
-  <div id="freelance" class="calc-panel active">
-    <div class="card">
-      <h2>Freelance &amp; Side-Hustle Hourly Rate Calculator</h2>
-      <p class="subtitle">Find out what you need to charge per hour to hit your yearly take-home income goal after taxes and expenses.</p>
-      <div class="grid">
-        <div class="field">
-          <label>Desired Annual Take-Home ($)</label>
-          <input type="number" id="fl-income" value="60000" />
-        </div>
-        <div class="field">
-          <label>Annual Business Expenses ($)</label>
-          <input type="number" id="fl-expenses" value="5000" />
-        </div>
-        <div class="field">
-          <label>Estimated Tax Rate (%)</label>
-          <input type="number" id="fl-tax" value="25" />
-        </div>
-        <div class="field">
-          <label>Billable Hours Per Week</label>
-          <input type="number" id="fl-hours" value="30" />
-        </div>
-        <div class="field">
-          <label>Working Weeks Per Year</label>
-          <input type="number" id="fl-weeks" value="48" />
-        </div>
-      </div>
-      <button class="btn-calc" onclick="calcFreelance()">Calculate Hourly Rate</button>
-      <div id="fl-result" class="result-box"></div>
+    <div class="tool-grid">
+      <a href="freelance-rate.html" class="tool-card">
+        <h3>1. Freelance Hourly Rate</h3>
+        <p>Calculate what to charge per hour to hit your annual take-home goal after taxes and business expenses.</p>
+      </a>
+      <a href="loan-calculator.html" class="tool-card">
+        <h3>2. Loan Payment Calculator</h3>
+        <p>Estimate monthly loan installments and total interest paid across personal, auto, or business loans.</p>
+      </a>
+      <a href="compound-interest.html" class="tool-card">
+        <h3>3. Compound Interest</h3>
+        <p>Project how your savings and monthly investments grow over 5, 10, or 30 years.</p>
+      </a>
+      <a href="profit-margin.html" class="tool-card">
+        <h3>4. Profit Margin &amp; Markup</h3>
+        <p>Instantly find net profit, gross profit margin percentage, and markup on cost for your products.</p>
+      </a>
+      <a href="discount-calculator.html" class="tool-card">
+        <h3>5. Sale Discount &amp; Tax</h3>
+        <p>Compute final checkout prices after percentage discounts and local sales tax.</p>
+      </a>
     </div>
   </div>
 
-  <!-- 2. LOAN PAYMENT CALCULATOR -->
-  <div id="loan" class="calc-panel">
-    <div class="card">
-      <h2>Loan &amp; Monthly Payment Calculator</h2>
-      <p class="subtitle">Estimate your monthly payment and total interest cost for personal, auto, or business loans.</p>
-      <div class="grid">
-        <div class="field">
-          <label>Loan Amount ($)</label>
-          <input type="number" id="ln-amount" value="20000" />
-        </div>
-        <div class="field">
-          <label>Annual Interest Rate (%)</label>
-          <input type="number" id="ln-rate" step="0.1" value="6.5" />
-        </div>
-        <div class="field">
-          <label>Loan Term (Years)</label>
-          <input type="number" id="ln-years" value="5" />
-        </div>
-      </div>
-      <button class="btn-calc" onclick="calcLoan()">Calculate Monthly Payment</button>
-      <div id="ln-result" class="result-box"></div>
-    </div>
+  <div class="card">
+    <h2>Why Use Browser-Based Financial Calculators?</h2>
+    <p>Whether you are pricing a freelance project, comparing auto loan terms, or setting retail prices for a small business, small percentage differences compound into thousands of dollars over time.</p>
+    <ul>
+      <li><strong>100% Private Calculations:</strong> All formulas execute locally on your device using JavaScript. Your income, loan, and business figures are never sent to external servers.</li>
+      <li><strong>Transparent Formulas:</strong> Every tool page includes the exact mathematical equation used and a step-by-step real-world example.</li>
+      <li><strong>Mobile-Friendly &amp; Instant:</strong> Built for fast performance on phones, tablets, and desktop browsers.</li>
+    </ul>
   </div>
+</div>
 
-  <!-- 3. COMPOUND INTEREST CALCULATOR -->
-  <div id="compound" class="calc-panel">
-    <div class="card">
-      <h2>Compound Interest &amp; Savings Growth Calculator</h2>
-      <p class="subtitle">See how consistent monthly investments grow over time through compounding returns.</p>
-      <div class="grid">
-        <div class="field">
-          <label>Initial Deposit ($)</label>
-          <input type="number" id="ci-initial" value="1000" />
-        </div>
-        <div class="field">
-          <label>Monthly Contribution ($)</label>
-          <input type="number" id="ci-monthly" value="300" />
-        </div>
-        <div class="field">
-          <label>Annual Return Rate (%)</label>
-          <input type="number" id="ci-rate" step="0.1" value="8" />
-        </div>
-        <div class="field">
-          <label>Years to Grow</label>
-          <input type="number" id="ci-years" value="10" />
-        </div>
-      </div>
-      <button class="btn-calc" onclick="calcCompound()">Calculate Future Balance</button>
-      <div id="ci-result" class="result-box"></div>
-    </div>
-  </div>
-
-  <!-- 4. PROFIT MARGIN CALCULATOR -->
-  <div id="margin" class="calc-panel">
-    <div class="card">
-      <h2>Profit Margin &amp; Markup Calculator</h2>
-      <p class="subtitle">Calculate your net profit, gross profit margin percentage, and markup percentage on any product or service.</p>
-      <div class="grid">
-        <div class="field">
-          <label>Item Cost ($)</label>
-          <input type="number" id="pm-cost" step="0.01" value="25" />
-        </div>
-        <div class="field">
-          <label>Selling Price ($)</label>
-          <input type="number" id="pm-price" step="0.01" value="60" />
-        </div>
-      </div>
-      <button class="btn-calc" onclick="calcMargin()">Calculate Profit Margin</button>
-      <div id="pm-result" class="result-box"></div>
-    </div>
-  </div>
-
-  <!-- 5. PERCENTAGE & DISCOUNT CALCULATOR -->
-  <div id="discount" class="calc-panel">
-    <div class="card">
-      <h2>Sale Discount &amp; Tax Calculator</h2>
-      <p class="subtitle">Quickly calculate the final price after a percentage discount and optional sales tax.</p>
-      <div class="grid">
-        <div class="field">
-          <label>Original Price ($)</label>
-          <input type="number" id="dc-price" step="0.01" value="120" />
-        </div>
-        <div class="field">
-          <label>Discount (%)</label>
-          <input type="number" id="dc-off" step="0.1" value="20" />
-        </div>
-        <div class="field">
-          <label>Sales Tax (%)</label>
-          <input type="number" id="dc-tax" step="0.1" value="7" />
-        </div>
-      </div>
-      <button class="btn-calc" onclick="calcDiscount()">Calculate Final Price</button>
-      <div id="dc-result" class="result-box"></div>
-    </div>
-  </div>
-
-  <!-- APPROVAL-READY GUIDE SECTION (Crucial for AdSense & SEO) -->
+<footer>
+  <p>
+    <a href="index.html">Home</a> |
+    <a href="about.html">About Us</a> |
+    <a href="privacy.html">Privacy Policy</a> |
+    <a href="contact.html">Contact</a>
+  </p>
+  <p>&copy; 2026 SmartMoney Tools. All rights reserved.</p>
+</footer>
+</body>
+</html>
