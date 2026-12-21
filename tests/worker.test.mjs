@@ -27,3 +27,9 @@ test('tracking-only query leaves a clean URL', async () => {
   const response = await worker.fetch(new Request('https://calculator.habari.uk/?utm_source=chatgpt.com'), {});
   assert.equal(response.headers.get('location'), 'https://calculator.habari.uk/');
 });
+
+test("contact endpoint fails safely without email configuration", async () => {
+ const {default: worker} = await import("../worker.mjs");
+ const response = await worker.fetch(new Request("https://calculator.habari.uk/api/contact",{method:"POST",headers:{Origin:"https://calculator.habari.uk","Content-Type":"application/json"},body:"{}"}),{});
+ if(response.status !== 503 || (await response.json()).success !== false) throw new Error("Expected unavailable response");
+});

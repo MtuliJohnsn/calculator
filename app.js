@@ -131,3 +131,22 @@
     filter();
   }
 })();
+
+;(() => {
+ const form = document.getElementById("contact-form");
+ if (!form) return;
+ const status = document.getElementById("contact-status");
+ const button = form.querySelector('button[type="submit"]');
+ form.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (button.disabled) return;
+  button.disabled = true; button.textContent = "Sending..."; status.textContent = "";
+  try {
+   const response = await fetch("/api/contact", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(form))),signal:AbortSignal.timeout(20000)});
+   const result = await response.json();
+   status.textContent = result.message || "Unable to send your message.";
+   if(response.ok && result.success === true) form.reset();
+  } catch { status.textContent = "Unable to send your message. Please try again or email support@habari.uk."; }
+  finally {button.disabled = false;button.textContent = "Send message";}
+ });
+})();
