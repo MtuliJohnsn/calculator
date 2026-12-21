@@ -21,7 +21,7 @@ the pages are static HTML. All calculators have explanations and related tools.
 ## Hosting and SEO
 
 The intended domain, as specified by the existing robots.txt, is
-`https://calc.habari.uk/`. Sitemap and canonical tags use this domain and the
+`https://calculator.habari.uk/`. Sitemap and canonical tags use this domain and the
 existing HTML paths; validate any host-specific URL redirects before publishing.
 Both discount calculator URL extensions work, with the .html version canonical.
 Contact uses the existing public email address without claiming an unimplemented form
