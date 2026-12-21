@@ -28,8 +28,10 @@ test('tracking-only query leaves a clean URL', async () => {
   assert.equal(response.headers.get('location'), 'https://calculator.habari.uk/');
 });
 
-test("contact endpoint fails safely without email configuration", async () => {
- const {default: worker} = await import("../worker.mjs");
- const response = await worker.fetch(new Request("https://calculator.habari.uk/api/contact",{method:"POST",headers:{Origin:"https://calculator.habari.uk","Content-Type":"application/json"},body:"{}"}),{});
- if(response.status !== 503 || (await response.json()).success !== false) throw new Error("Expected unavailable response");
+test('security headers and retired contact endpoint', async () => {
+ const env={ASSETS:{fetch:async req=>new Response(null,{status:new URL(req.url).pathname==='/api/contact'?404:200})}};
+ const r=await worker.fetch(new Request('https://calculator.habari.uk/'),env);
+ assert.equal(r.headers.get('x-content-type-options'),'nosniff');
+ assert.equal(r.headers.get('x-frame-options'),'SAMEORIGIN');
+ assert.equal((await worker.fetch(new Request('https://calculator.habari.uk/api/contact'),env)).status,404);
 });

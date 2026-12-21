@@ -33,10 +33,10 @@ class SiteTest(unittest.TestCase):
             for link in p.links:
                 with self.subTest(page=name,link=link):
                     u=urlsplit(link)
-                    if u.scheme or u.netloc:continue
-                    target=unquote(u.path) or name
+                    if (u.scheme or u.netloc) and u.netloc != urlsplit(BASE).netloc:continue
+                    target=unquote(u.path).lstrip('/') or ('index.html' if u.netloc or u.path=='/' else name)
                     self.assertTrue((ROOT/target).is_file(),target)
-                    if u.fragment:self.assertIn(u.fragment,PAGES[target].ids)
+                    if u.fragment:self.assertIn(unquote(u.fragment),PAGES[target].ids)
     def test_accessible_inputs_unique_ids_and_headings(self):
         for name,p in PAGES.items():
             with self.subTest(page=name):
