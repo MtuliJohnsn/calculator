@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Credit Card Payoff Calculator | Habari Calculators</title>
+  <meta name="description" content="Calculate how many months it will take to pay off your credit card balance and how much total interest you will pay." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <div class="nav-wrap">
+    <a href="index.html" class="brand">Habari Calculators</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="freelance-rate.html">Freelance Rate</a>
+      <a href="mortgage-calculator.html">Mortgage</a>
+      <a href="salary-calculator.html">Salary</a>
+      <a href="credit-card-payoff.html" class="active">Debt Payoff</a>
+      <a href="bmi-calculator.html">BMI</a>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <div class="card">
+    <h1>Credit Card Debt Payoff Calculator</h1>
+    <p>See how many months it takes to eliminate your credit card balance and how much interest you save by paying extra each month.</p>
+    <div class="grid">
+      <div class="field"><label>Current Card Balance ($)</label><input type="number" id="cc-bal" value="5000" /></div>
+      <div class="field"><label>Interest Rate / APR (%)</label><input type="number" id="cc-apr" step="0.1" value="21.9" /></div>
+      <div class="field"><label>Monthly Payment ($)</label><input type="number" id="cc-pay" value="200" /></div>
+    </div>
+    <button class="btn-calc" onclick="calcCC()">Calculate Payoff Time</button>
+    <div id="cc-result" class="result-box"></div>
+  </div>
+
+  <div class="card">
+    <h2>Why Paying Only the Minimum Keeps You in Debt</h2>
+    <p>Credit cards compound interest daily or monthly at high annual percentage rates (often 19%–26% APR). If your monthly payment barely exceeds the monthly interest charge, almost all of your payment goes to the bank instead of reducing your principal.</p>
+    <h3>Example</h3>
+    <p>On a <strong>$5,000 balance at 21.9% APR</strong>, paying <strong>$200/month</strong> pays off the card in <strong>35 months</strong> with <strong>$1,829</strong> in interest. Increasing your payment to <strong>$300/month</strong> cuts the payoff time to <strong>21 months</strong> and saves over <strong>$780</strong> in interest.</p>
+  </div>
+</div>
+
+<footer>
+  <p><a href="index.html">Home</a> | <a href="about.html">About Us</a> | <a href="privacy.html">Privacy Policy</a> | <a href="contact.html">Contact</a></p>
+  <p>&copy; 2026 Habari Calculators (calc.habari.uk). All rights reserved.</p>
+</footer>
+
+<script>
+function calcCC() {
+  let bal = parseFloat(document.getElementById('cc-bal').value) || 0;
+  const apr = (parseFloat(document.getElementById('cc-apr').value) || 0) / 100;
+  const pay = parseFloat(document.getElementById('cc-pay').value) || 0;
+  const monthlyRate = apr / 12;
+
+  const box = document.getElementById('cc-result');
+  box.style.display = 'block';
+
+  if (pay <= bal * monthlyRate) {
+    box.innerHTML = `<h3>Payment Too Low to Cover Monthly Interest</h3>
+      <p>Your first month's interest alone is <strong>$${(bal * monthlyRate).toFixed(2)}</strong>. Increase your monthly payment above that amount to reduce the balance.</p>`;
+    return;
+  }
+
+  let months = 0;
+  let totalInterest = 0;
+  while (bal > 0 && months < 600) {
+    const interest = bal * monthlyRate;
+    totalInterest += interest;
+    bal = bal + interest - pay;
+    months++;
+  }
+
+  const years = Math.floor(months / 12);
+  const remMonths = months % 12;
+  const timeText = years > 0 ? `${years} yr ${remMonths} mo (${months} months)` : `${months} months`;
+
+  box.innerHTML = `<h3>Debt-Free In: ${timeText}</h3>
+    <p>Total Interest Paid: <strong>$${totalInterest.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></p>`;
+}
+</script>
+</body>
+</html>
