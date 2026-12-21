@@ -170,3 +170,6 @@ footer{background:#12243f;color:white;border:0;padding:2.5rem 1rem 3rem}footer n
 .guide code{display:inline-block;padding:.55rem .8rem;max-width:100%;line-height:1.6}
 .related{padding:1.5rem;background:#eaf1ff;border-radius:20px}.related h2{margin-top:0}.related a{border-color:#cbdcf4}
 @media(max-width:720px){.about-features,.calc-layout:has(form[data-calculator]){grid-template-columns:minmax(0,1fr)}.about-hero{border-radius:18px}.about-cta a{flex:1}.result-panel .primary-result dd{font-size:clamp(1.8rem,8vw,2.7rem)}}
+
+/* Center category navigation */
+.nav-wrap:has(.main-nav){display:grid;grid-template-columns:1fr auto 1fr;align-items:center}.nav-wrap .main-nav{grid-column:2;display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap}.main-nav a[href="index.html"]{display:none}.nav-wrap .main-nav a{padding:.55rem .9rem;font-weight:700}@media(max-width:850px){.nav-wrap:has(.main-nav){grid-template-columns:1fr;justify-items:center}.nav-wrap .main-nav{grid-column:1;width:100%;gap:.25rem}.nav-wrap .main-nav a{padding:.4rem .75rem}}
