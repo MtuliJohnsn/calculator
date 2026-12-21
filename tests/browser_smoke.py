@@ -35,7 +35,7 @@ try:
         assert page.locator('.tool-card:visible').count()==16
         page.locator('#tool-search').fill('no-match-1234')
         assert page.locator('.tool-card:visible').count()==0
-        page.locator('.categories a[href="#business"]').click()
+        page.locator('.main-nav a[href="index.html#business"]').click()
         assert page.locator('.tool-card:visible').count()==16
         page.evaluate('window.scrollTo(0, 600)')
         page.locator('.back-to-top').wait_for(state='visible')
@@ -70,6 +70,10 @@ try:
             assert page.locator('#result').is_visible(),path
             page.locator('form button[type=reset]').click()
             page.locator('#result').wait_for(state='visible')
+        page.goto(base+'salary-calculator.html')
+        page.locator('#overtimeHours').fill('5')
+        page.locator('form button[type=submit]').click()
+        assert page.locator('[data-key="annual"]').inner_text()=='$61,750.00'
         page.goto(base+'mortgage-calculator.html')
         if os.environ.get('SCREENSHOT_DIR'):
             page.screenshot(path=str(Path(os.environ['SCREENSHOT_DIR'])/'mortgage.png'),full_page=True)
