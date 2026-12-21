@@ -91,3 +91,11 @@ test('unit price compares common units with ties and invalid quantities',()=>{
 test('missing, NaN and infinite numeric values are rejected',()=>{
   for (const rate of [undefined,NaN,Infinity,'25']) assert.throws(()=>c.salary({rate,hours:40,weeks:52}));
 });
+
+test('salary supports optional overtime and validates combined hours',()=>{
+ const v=c.salary({rate:25,hours:40,weeks:52,overtimeHours:5,overtimeMultiplier:1.5});
+ assert.equal(v.weekly,1187.5);assert.equal(v.annual,61750);assert.equal(v.overtimeWeekly,187.5);assert.equal(v.overtimeAnnual,9750);
+ assert.equal(c.salary({rate:25,hours:40,weeks:52,overtimeHours:0}).annual,52000);
+ assert.throws(()=>c.salary({rate:25,hours:168,weeks:52,overtimeHours:1}));
+ assert.throws(()=>c.salary({rate:25,hours:40,weeks:52,overtimeHours:5,overtimeMultiplier:0}));
+});

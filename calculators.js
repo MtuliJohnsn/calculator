@@ -53,8 +53,12 @@
     },
     salary(v) {
       const rate = money(v.rate), hours = number(v.hours,"Hours per week",0,168), weeks = number(v.weeks,"Paid weeks",0,52);
-      const weekly = rate*hours, annual = weekly*weeks;
-      return {annual,monthly:annual/12,biweekly:weekly*2,weekly};
+      const overtimeHours = number(v.overtimeHours ?? 0,"Overtime hours per week",0,168);
+      const multiplier = number(v.overtimeMultiplier ?? 1.5,"Overtime multiplier",1,10);
+      if (hours + overtimeHours > 168) throw new Error("Regular and overtime hours together cannot exceed 168 per week.");
+      const overtimeWeekly = rate*overtimeHours*multiplier;
+      const weekly = rate*hours + overtimeWeekly, annual = weekly*weeks;
+      return {annual,monthly:annual/12,biweekly:weekly*2,weekly,overtimeWeekly,overtimeAnnual:overtimeWeekly*weeks};
     },
     credit(v) {
       const principal = money(v.balance), r = percent(v.apr,"APR")/12, pay = positive(v.payment,"Monthly payment");
