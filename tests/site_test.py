@@ -66,6 +66,11 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(len(pages),16)
         self.assertEqual(sorted(PAGES['index.html'].cards),sorted(pages))
         self.assertEqual(PAGES['discount-calculator.htm'].forms,['discount'])
+    def test_shared_favicon(self):
+        self.assertTrue((ROOT/'favicon.svg').is_file())
+        self.assertIn('!/favicon.svg',(ROOT/'.assetsignore').read_text().splitlines())
+        for name,p in PAGES.items():
+            self.assertIn('favicon.svg',p.links,name)
     def test_worker_static_assets_configuration(self):
         import json
         config=json.loads((ROOT/'wrangler.jsonc').read_text())
