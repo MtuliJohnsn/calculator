@@ -66,4 +66,17 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(len(pages),16)
         self.assertEqual(sorted(PAGES['index.html'].cards),sorted(pages))
         self.assertEqual(PAGES['discount-calculator.htm'].forms,['discount'])
+    def test_worker_static_assets_configuration(self):
+        import json
+        config=json.loads((ROOT/'wrangler.jsonc').read_text())
+        self.assertEqual(config['name'],'habari-calculators')
+        self.assertEqual(config['routes'],[{'pattern':'calculator.habari.uk','custom_domain':True}])
+        self.assertEqual(config['assets'],{'directory':'.','html_handling':'none','not_found_handling':'none'})
+        self.assertNotIn('main',config)
+        rules=(ROOT/'.assetsignore').read_text().splitlines()
+        self.assertEqual(rules[0],'/*')
+        for rule in ['!/*.html','!/*.htm','!/style.css','!/app.js','!/calculators.js','!/robots.txt','!/sitemap.xml']:
+            self.assertIn(rule,rules)
+        for name in PAGES:
+            self.assertNotRegex((ROOT/name).read_text(),r'(?i)http-equiv\s*=\s*["\']?refresh')
 if __name__=='__main__':unittest.main()
