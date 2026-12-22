@@ -21,6 +21,8 @@ try:
         page=browser.new_page(viewport={'width':1440,'height':960}, permissions=['clipboard-read','clipboard-write'])
         errors=[]
         page.on('pageerror',lambda error:errors.append(str(error)))
+        # The calculator suite tests local functionality, not third-party advertising.
+        page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(base) else route.abort())
         page.goto(base)
         for asset in ['favicon.svg','favicon.png','favicon.ico','apple-touch-icon.png']:
             response=page.request.get(base+asset)
@@ -35,20 +37,22 @@ try:
             }""",base+asset)
             assert dimensions==[size,size],asset
         cards=page.locator('.tool-card')
-        assert cards.count()==16
+        assert cards.count()==28
         paths=[a.get_attribute('href') for a in cards.all()]
         page.locator('#tool-search').fill('mortgage')
-        assert page.locator('.tool-card:visible').count()==1
+        assert page.locator('.tool-card:visible').count()==2
+        assert page.locator('.tool-card:visible[href="mortgage-calculator.html"]').count()==1
+        assert page.locator('.tool-card:visible[href="rent-vs-buy-calculator.html"]').count()==1
         page.locator('#clear-search').click()
-        assert page.locator('.tool-card:visible').count()==16
+        assert page.locator('.tool-card:visible').count()==28
         page.locator('#tool-search').fill('paycheck')
         assert page.locator('.tool-card:visible').count()==1
         page.locator('#tool-search').press('Escape')
-        assert page.locator('.tool-card:visible').count()==16
+        assert page.locator('.tool-card:visible').count()==28
         page.locator('#tool-search').fill('no-match-1234')
         assert page.locator('.tool-card:visible').count()==0
         page.locator('.main-nav a[href="/#business"]').click()
-        assert page.locator('.tool-card:visible').count()==16
+        assert page.locator('.tool-card:visible').count()==28
         page.evaluate('window.scrollTo(0, 600)')
         page.locator('.back-to-top').wait_for(state='visible')
         page.locator('.back-to-top').click()
@@ -82,6 +86,16 @@ try:
             assert page.locator('#result').is_visible(),path
             page.locator('form button[type=reset]').click()
             page.locator('#result').wait_for(state='visible')
+        page.goto(base+'fuel-cost-calculator.html')
+        assert page.locator('[data-key="cost"]').inner_text()=='$40.63'
+        page.locator('#dist').fill('700')
+        page.locator('form button[type=submit]').click()
+        assert page.locator('[data-key="cost"]').inner_text()=='$81.25'
+        page.goto(base+'tdee-calorie-calculator.html')
+        assert page.locator('[data-key="maintenance"]').inner_text()=='2,744'
+        page.locator('#act').select_option('1.2')
+        page.locator('form button[type=submit]').click()
+        assert page.locator('[data-key="maintenance"]').inner_text()=='2,124'
         page.goto(base+'salary-calculator.html')
         page.locator('#overtimeHours').fill('5')
         page.locator('form button[type=submit]').click()
@@ -106,6 +120,6 @@ try:
             page.screenshot(path=str(Path(os.environ['SCREENSHOT_DIR'])/'mobile.png'),full_page=True)
         assert not errors,errors
         browser.close()
-        print('Browser smoke passed: 16 calculators + legacy discount URL, search, calculate/reset/validation, copy results, keyboard search, scroll-to-top, mobile overflow, no JS errors.')
+        print('Browser smoke passed: 28 calculators + legacy discount URL, search, calculate/reset/validation, copy results, keyboard search, scroll-to-top, mobile overflow, no JS errors.')
 finally:
     server.shutdown()

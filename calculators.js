@@ -33,6 +33,78 @@
     return out;
   };
   const tools = {
+    autoLoan(v) {
+      const price=money(v.price), down=number(v.down,"Down payment",0,price);
+      const trade=number(v.trade,"Net trade-in credit",0,price-down);
+      const principal=price-down-trade, rate=percent(v.apr,"Annual interest rate")/12;
+      const n=number(v.months,"Loan term",1,1200,true), monthly=payment(principal,rate,n);
+      const total=monthly*n;
+      return {monthly,principal,interest:Math.max(0,total-principal),total};
+    },
+    dti(v) {
+      const income=positive(v.inc,"Gross monthly income"), housing=money(v.housing);
+      const debt=housing+money(v.loans)+money(v.other);
+      return {back:debt/income*100,front:housing/income*100,debt};
+    },
+    cd(v) {
+      const principal=money(v.dep), apy=percent(v.apy,"Annual percentage yield");
+      const term=number(v.months,"Term",1,1200,true), balance=principal*Math.pow(1+apy,term/12);
+      return {balance,interest:balance-principal};
+    },
+    rentBuy(v) {
+      const rent=money(v.rent), increase=number(v.rinc,"Annual rent increase",-99,100)/100;
+      const years=number(v.yrs,"Years",1,100,true), monthly=money(v.mort)+money(v.maint);
+      let rentTotal=0, annual=rent*12;
+      for(let i=0;i<years;i++){rentTotal+=annual;annual*=1+increase;}
+      const buyTotal=monthly*12*years;
+      return {rentTotal,buyTotal,difference:Math.abs(rentTotal-buyTotal),
+        lower:rentTotal===buyTotal?"Equal cash outflow":rentTotal<buyTotal?"Renting":"Buying"};
+    },
+    inflation(v) {
+      const amount=money(v.amt), rate=number(v.rate,"Annual inflation",-99,100)/100;
+      const years=number(v.yrs,"Years",0,100), factor=Math.pow(1+rate,years);
+      return {purchasing:amount/factor,future:amount*factor};
+    },
+    fees(v) {
+      const amount=money(v.amt), rate=percent(v.pct,"Percentage fee",99.99), fixed=money(v.fix);
+      const fee=amount*rate+fixed;
+      return {net:amount-fee,fee,charge:(amount+fixed)/(1-rate)};
+    },
+    roi(v) {
+      const invested=positive(v.inv,"Amount invested"), returned=money(v.ret);
+      const years=number(v.yrs,"Investment length",0.01,100);
+      const profit=returned-invested, annualized=Math.expm1(Math.log(returned/invested)/years)*100;
+      return {roi:profit/invested*100,profit,annualized};
+    },
+    commission(v) {
+      const earned=money(v.sales)*percent(v.rate,"Commission rate"), base=money(v.base);
+      return {total:earned+base,earned,base};
+    },
+    fuel(v) {
+      const dist=money(v.dist), mpg=positive(v.mpg,"Miles per gallon"), price=money(v.price);
+      const gallons=dist/mpg;
+      return {cost:gallons*price,gallons,costPerMile:price/mpg};
+    },
+    electricity(v) {
+      const watts=money(v.watts), hours=number(v.hrs,"Hours per day",0,24), rate=money(v.rate);
+      const kwh=watts*hours/1000, daily=kwh*rate;
+      return {monthly:daily*30,daily,kwh,yearly:daily*365};
+    },
+    finalGrade(v) {
+      const current=percent(v.curr,"Current grade"), desired=percent(v.want,"Desired grade");
+      const weight=number(v.wt,"Exam weight",0.01,100)/100;
+      const required=(desired-current*(1-weight))/weight*100;
+      return {required:Math.max(0,required),outcome:required>100+1e-9?"Not achievable on a 0–100% exam":required<=0?"Target reached even with a zero exam grade":"Achievable if required score is earned"};
+    },
+    tdee(v) {
+      const age=number(v.age,"Age",19,78,true), weight=number(v.wt,"Weight (lb)",66,660)*0.45359237;
+      const height=number(v.ht,"Height (in)",48,90)*2.54;
+      if(!["m","f"].includes(v.sex)) throw new Error("Choose an equation variant.");
+      const activity=Number(v.act);
+      if(![1.2,1.375,1.55,1.725].includes(activity)) throw new Error("Choose an activity estimate.");
+      const resting=10*weight+6.25*height-5*age+(v.sex==="m"?5:-161);
+      return {maintenance:Math.round(resting*activity)};
+    },
     freelance(v) {
       const net = money(v.net), expenses = money(v.expenses), tax = percent(v.tax,"Tax rate",99.99);
       const hours = positive(v.hours,"Billable hours"), weeks = number(v.weeks,"Working weeks",0.01,52);

@@ -82,7 +82,7 @@
       if (!form.checkValidity()) return;
       try {
         const values = {};
-        form.querySelectorAll("input[name]").forEach(input => {
+        form.querySelectorAll("input[name], select[name]").forEach(input => {
           values[input.name] = input.type === "number" ? (input.name === "taxRate" && input.value === "" ? 0 : input.valueAsNumber) : input.value;
         });
         const computed = HabariCalculators[form.dataset.calculator](values);

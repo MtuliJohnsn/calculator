@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debt-to-income ratio calculator | Habari Calculators</title>
+<meta name="description" content="Compare monthly housing and debt payments with gross monthly income.">
+<link rel="canonical" href="https://calculator.habari.uk/dti-ratio-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Debt-to-income ratio calculator | Habari Calculators">
+<meta property="og:description" content="Compare monthly housing and debt payments with gross monthly income.">
+<meta property="og:url" content="https://calculator.habari.uk/dti-ratio-calculator.html">
+<meta property="og:site_name" content="Habari Calculators">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="style.css?v=20261222-tools">
+<script src="calculators.js?v=20261222-tools" defer></script>
+<script src="app.js?v=20261222-tools" defer></script>
+<meta name="google-adsense-account" content="ca-pub-4699206995933389">
+<link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="96x96">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="nav-wrap"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span><span>Habari<span class="brand-name-sub"> Calculators</span></span></a><nav class="main-nav" aria-label="Main navigation"><a href="/#money">Money</a><a href="/#business">Business</a><a href="/#everyday">Everyday</a><a href="/">Home</a></nav><a class="header-contact" href="contact.html">Contact</a></div></header>
+<main id="main" class="container">
+<p class="breadcrumb"><a href="/">Home</a> / Money</p>
+<div class="page-heading"><h1>Debt-to-income ratio calculator</h1><p>Compare monthly housing and debt payments with gross monthly income.</p></div>
+<div class="calc-layout">
+<section class="card calculator-input"><h2>Enter your values</h2>
+<form data-calculator="dti">
+<div class="grid"><div class="field"><label for="inc">Gross monthly income ($)</label><input id="inc" name="inc" type="number" value="5000" required min="0.01" max="1e+12" step="any" inputmode="decimal"></div><div class="field"><label for="housing">Monthly rent or mortgage ($)</label><input id="housing" name="housing" type="number" value="1400" required min="0" max="1e+12" step="any" inputmode="decimal"></div><div class="field"><label for="loans">Auto, student and other loan payments ($)</label><input id="loans" name="loans" type="number" value="350" required min="0" max="1e+12" step="any" inputmode="decimal"></div><div class="field"><label for="other">Credit card minimums and other debt ($)</label><input id="other" name="other" type="number" value="100" required min="0" max="1e+12" step="any" inputmode="decimal"></div></div>
+<div class="actions"><button type="submit" class="btn-calc">Calculate</button><button type="reset" class="btn-reset">Reset</button></div>
+<p id="error" class="error" role="alert" hidden></p>
+</form><noscript><p>Enable JavaScript to use this calculator. The method is explained below.</p></noscript></section>
+<section class="card result-panel" aria-labelledby="results-heading"><h2 id="results-heading">Your estimate</h2>
+<div id="result" role="status" aria-live="polite" aria-atomic="true" hidden><dl><div class="primary-result"><dt>Total debt-to-income ratio</dt><dd data-key="back" data-format="percent">—</dd></div><div class="metric"><dt>Housing-to-income ratio</dt><dd data-key="front" data-format="percent">—</dd></div><div class="metric"><dt>Monthly payments</dt><dd data-key="debt" data-format="money">—</dd></div></dl></div>
+<p class="result-placeholder" hidden>Enter valid values and select Calculate to see your results.</p><p class="notice">This is an illustrative budget ratio, not a lending decision. Lenders define qualifying income and obligations differently.</p></section>
+</div>
+<article class="card guide"><h2>Understand the debt-to-income ratio</h2><p>Divide your monthly housing and debt obligations by gross monthly income and multiply by 100. The housing-only ratio uses just your housing payment. Use required monthly payments, not total outstanding balances.</p><h3>Example and interpretation</h3><p>With $5,000 in gross monthly income and $1,850 in monthly housing and debt obligations, the total ratio is 37%.</p></article>
+<section class="related"><h2>Related calculators</h2><ul><li><a href="auto-loan-calculator.html">Auto loan calculator</a></li><li><a href="mortgage-calculator.html">Mortgage payment calculator</a></li><li><a href="credit-card-payoff.html">Credit card payoff calculator</a></li></ul></section>
+</main>
+<footer><nav aria-label="Footer navigation"><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav><p>© 2026 Habari Calculators. All rights reserved.</p></footer>
+</body>
+</html>

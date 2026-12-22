@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rent vs. buy cash flow calculator | Habari Calculators</title>
+<meta name="description" content="Compare projected rent payments and ongoing ownership cash outflow over a chosen number of years.">
+<link rel="canonical" href="https://calculator.habari.uk/rent-vs-buy-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rent vs. buy cash flow calculator | Habari Calculators">
+<meta property="og:description" content="Compare projected rent payments and ongoing ownership cash outflow over a chosen number of years.">
+<meta property="og:url" content="https://calculator.habari.uk/rent-vs-buy-calculator.html">
+<meta property="og:site_name" content="Habari Calculators">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="style.css?v=20261222-tools">
+<script src="calculators.js?v=20261222-tools" defer></script>
+<script src="app.js?v=20261222-tools" defer></script>
+<meta name="google-adsense-account" content="ca-pub-4699206995933389">
+<link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="96x96">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="nav-wrap"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span><span>Habari<span class="brand-name-sub"> Calculators</span></span></a><nav class="main-nav" aria-label="Main navigation"><a href="/#money">Money</a><a href="/#business">Business</a><a href="/#everyday">Everyday</a><a href="/">Home</a></nav><a class="header-contact" href="contact.html">Contact</a></div></header>
+<main id="main" class="container">
+<p class="breadcrumb"><a href="/">Home</a> / Money</p>
+<div class="page-heading"><h1>Rent vs. buy cash flow calculator</h1><p>Compare projected rent payments and ongoing ownership cash outflow over a chosen number of years.</p></div>
+<div class="calc-layout">
+<section class="card calculator-input"><h2>Enter your values</h2>
+<form data-calculator="rentBuy">
+<div class="grid"><div class="field"><label for="rent">Monthly rent ($)</label><input id="rent" name="rent" type="number" value="1800" required min="0" max="1e+12" step="any" inputmode="decimal"></div><div class="field"><label for="rinc">Annual rent increase (%)</label><input id="rinc" name="rinc" type="number" value="3" required min="-99" max="100" step="any" inputmode="decimal"></div><div class="field"><label for="mort">Monthly mortgage, tax and insurance ($)</label><input id="mort" name="mort" type="number" value="2250" required min="0" max="1e+12" step="any" inputmode="decimal"></div><div class="field"><label for="maint">Monthly maintenance and HOA ($)</label><input id="maint" name="maint" type="number" value="250" required min="0" max="1e+12" step="any" inputmode="decimal"></div><div class="field"><label for="yrs">Years in home</label><input id="yrs" name="yrs" type="number" value="5" required min="1" max="100" step="1" inputmode="numeric"></div></div>
+<div class="actions"><button type="submit" class="btn-calc">Calculate</button><button type="reset" class="btn-reset">Reset</button></div>
+<p id="error" class="error" role="alert" hidden></p>
+</form><noscript><p>Enable JavaScript to use this calculator. The method is explained below.</p></noscript></section>
+<section class="card result-panel" aria-labelledby="results-heading"><h2 id="results-heading">Your estimate</h2>
+<div id="result" role="status" aria-live="polite" aria-atomic="true" hidden><dl><div class="primary-result"><dt>Lower cash outflow</dt><dd data-key="lower" data-format="number">—</dd></div><div class="metric"><dt>Total rent payments</dt><dd data-key="rentTotal" data-format="money">—</dd></div><div class="metric"><dt>Total buying cash outflow</dt><dd data-key="buyTotal" data-format="money">—</dd></div><div class="metric"><dt>Cash outflow difference</dt><dd data-key="difference" data-format="money">—</dd></div></dl></div>
+<p class="result-placeholder" hidden>Enter valid values and select Calculate to see your results.</p><p class="notice">Not a complete financial rent-versus-buy analysis: down payment, closing costs, equity, appreciation, resale, opportunity cost and changing ownership expenses are excluded.</p></section>
+</div>
+<article class="card guide"><h2>Compare recurring housing costs</h2><p>Rent is annualized and increases once per year at the rate entered. Ownership outflow uses a fixed monthly total for mortgage, taxes, insurance, maintenance and HOA across the same period. The difference compares cash payments only.</p><h3>Example and interpretation</h3><p>Over five years, $1,800 in rent with no increases totals $108,000. Buying at $2,500 per month totals $150,000 in recurring payments.</p></article>
+<section class="related"><h2>Related calculators</h2><ul><li><a href="mortgage-calculator.html">Mortgage payment calculator</a></li><li><a href="dti-ratio-calculator.html">Debt-to-income ratio calculator</a></li><li><a href="inflation-calculator.html">Inflation calculator</a></li></ul></section>
+</main>
+<footer><nav aria-label="Footer navigation"><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav><p>© 2026 Habari Calculators. All rights reserved.</p></footer>
+</body>
+</html>

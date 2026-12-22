@@ -15,7 +15,7 @@ class Page(HTMLParser):
         a=dict(attrs)
         if 'id' in a:self.ids.append(a['id'])
         if tag=='label':self.labels.append(a.get('for'))
-        if tag=='input':self.inputs.append(a.get('id'))
+        if tag in ('input','select'):self.inputs.append(a.get('id'))
         if tag=='form' and 'data-calculator' in a:self.forms.append(a['data-calculator'])
         if tag=='title':self.title+=1
         if tag=='h1':self.h1+=1
@@ -74,7 +74,7 @@ class SiteTest(unittest.TestCase):
         self.assertIn('Sitemap: '+BASE+'sitemap.xml',(ROOT/'robots.txt').read_text())
     def test_catalog_matches_all_calculators(self):
         pages={name for name,p in PAGES.items() if p.forms and name!='discount-calculator.htm'}
-        self.assertEqual(len(pages),16)
+        self.assertEqual(len(pages),28)
         self.assertEqual(sorted(PAGES['index.html'].cards),sorted(pages))
         self.assertEqual(PAGES['discount-calculator.htm'].forms,['discount'])
     def test_shared_favicon(self):

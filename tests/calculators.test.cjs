@@ -106,3 +106,56 @@ test('salary optional effective tax includes overtime and respects paid weeks',(
  assert.equal(c.salary({rate:25,hours:40,weeks:52}).netAnnual,52000);
  assert.throws(()=>c.salary({rate:25,hours:40,weeks:52,taxRate:101}));
 });
+
+test('auto loan supports net trade-in and zero rate; rejects combined credits above price',()=>{
+  assert.deepEqual(c.autoLoan({price:25000,down:3000,trade:2000,apr:0,months:50}),{monthly:400,principal:20000,total:20000,interest:0});
+  assert.throws(()=>c.autoLoan({price:100,down:75,trade:30,apr:0,months:12}));
+});
+test('DTI computes front and back ratios, rejects zero gross income',()=>{
+  const v=c.dti({inc:5000,housing:1400,loans:350,other:100});close(v.front,28);close(v.back,37);close(v.debt,1850);
+  assert.throws(()=>c.dti({inc:0,housing:10,loans:0,other:0}));
+});
+test('CD compounds effective APY and rejects fractional months',()=>{
+  close(c.cd({dep:10000,apy:4.5,months:12}).balance,10450);
+  assert.throws(()=>c.cd({dep:100,apy:5,months:1.5}));
+});
+test('rent-buy compares escalating annual rent to recurring buying outflow',()=>{
+  assert.deepEqual(c.rentBuy({rent:100,rinc:10,mort:150,maint:0,yrs:2}),{rentTotal:2520,buyTotal:3600,difference:1080,lower:"Renting"});
+  assert.throws(()=>c.rentBuy({rent:100,rinc:0,mort:100,maint:0,yrs:1.5}));
+});
+test('inflation models both purchasing power and equivalent cost',()=>{
+  const v=c.inflation({amt:100,rate:3,yrs:1});close(v.future,103);close(v.purchasing,100/1.03);
+  assert.throws(()=>c.inflation({amt:100,rate:-100,yrs:1}));
+});
+test('payment fees calculate net and reverse fee, reject 100% rates',()=>{
+  const v=c.fees({amt:100,pct:2.9,fix:.3});close(v.net,96.8);close(v.fee,3.2);close(c.fees({amt:v.charge,pct:2.9,fix:.3}).net,100);
+  assert.throws(()=>c.fees({amt:100,pct:100,fix:0}));
+});
+test('ROI handles positive and total loss without dividing by zero',()=>{
+  const v=c.roi({inv:2000,ret:2750,yrs:2});close(v.roi,37.5);close(v.profit,750);close(v.annualized,17.26039);
+  assert.equal(c.roi({inv:100,ret:0,yrs:3}).annualized,-100);
+  assert.throws(()=>c.roi({inv:0,ret:100,yrs:1}));
+});
+test('commission combines earned commission and base pay',()=>{
+  assert.deepEqual(c.commission({sales:15000,rate:8,base:500}),{total:1700,earned:1200,base:500});
+  assert.throws(()=>c.commission({sales:15000,rate:-1,base:0}));
+});
+test('fuel cost validates MPG and calculates total gallons and price',()=>{
+  const v=c.fuel({dist:350,mpg:28,price:3.25});close(v.cost,40.625);close(v.gallons,12.5);close(v.costPerMile,3.25/28);
+  assert.throws(()=>c.fuel({dist:350,mpg:0,price:3.25}));
+});
+test('electricity cost uses 30 and 365 day periods',()=>{
+  const v=c.electricity({watts:1500,hrs:6,rate:.16});close(v.kwh,9);close(v.monthly,43.2);close(v.yearly,525.6);
+  assert.throws(()=>c.electricity({watts:1500,hrs:25,rate:.16}));
+});
+test('final grade flags impossible and already-achievable scores',()=>{
+  const v=c.finalGrade({curr:84,want:90,wt:25});close(v.required,108);assert.match(v.outcome,/Not achievable/);
+  assert.equal(c.finalGrade({curr:100,want:20,wt:20}).required,0);
+  assert.throws(()=>c.finalGrade({curr:75,want:85,wt:0}));
+});
+test('TDEE estimates expenditure only and rejects out-of-range age or activity',()=>{
+  const v=c.tdee({age:28,wt:175,ht:70,sex:"m",act:"1.55"});
+  assert.deepEqual(Object.keys(v),["maintenance"]);assert.equal(v.maintenance,2744);
+  assert.throws(()=>c.tdee({age:17,wt:175,ht:70,sex:"m",act:"1.55"}));
+  assert.throws(()=>c.tdee({age:28,wt:175,ht:70,sex:"m",act:"0.1"}));
+});

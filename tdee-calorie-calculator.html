@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adult energy expenditure estimator (TDEE) | Habari Calculators</title>
+<meta name="description" content="Explore a rough estimate of adult daily energy expenditure from body measurements and an activity factor.">
+<link rel="canonical" href="https://calculator.habari.uk/tdee-calorie-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Adult energy expenditure estimator (TDEE) | Habari Calculators">
+<meta property="og:description" content="Explore a rough estimate of adult daily energy expenditure from body measurements and an activity factor.">
+<meta property="og:url" content="https://calculator.habari.uk/tdee-calorie-calculator.html">
+<meta property="og:site_name" content="Habari Calculators">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="style.css?v=20261222-tools">
+<script src="calculators.js?v=20261222-tools" defer></script>
+<script src="app.js?v=20261222-tools" defer></script>
+<meta name="google-adsense-account" content="ca-pub-4699206995933389">
+<link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="96x96">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="nav-wrap"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span><span>Habari<span class="brand-name-sub"> Calculators</span></span></a><nav class="main-nav" aria-label="Main navigation"><a href="/#money">Money</a><a href="/#business">Business</a><a href="/#everyday">Everyday</a><a href="/">Home</a></nav><a class="header-contact" href="contact.html">Contact</a></div></header>
+<main id="main" class="container">
+<p class="breadcrumb"><a href="/">Home</a> / Everyday</p>
+<div class="page-heading"><h1>Adult energy expenditure estimator (TDEE)</h1><p>Explore a rough estimate of adult daily energy expenditure from body measurements and an activity factor.</p></div>
+<div class="calc-layout">
+<section class="card calculator-input"><h2>Enter your values</h2>
+<form data-calculator="tdee">
+<div class="grid"><div class="field"><label for="age">Age (years)</label><input id="age" name="age" type="number" value="28" required min="19" max="78" step="1" inputmode="numeric"></div><div class="field"><label for="wt">Weight (lb)</label><input id="wt" name="wt" type="number" value="175" required min="66" max="660" step="any" inputmode="decimal"></div><div class="field"><label for="ht">Height (inches)</label><input id="ht" name="ht" type="number" value="70" required min="48" max="90" step="any" inputmode="decimal"></div><div class="field"><label for="sex">Resting-energy equation variant</label><select id="sex" name="sex" required><option value="m" selected>Male variant</option><option value="f">Female variant</option></select></div><div class="field"><label for="act">Activity estimate</label><select id="act" name="act" required><option value="1.2">Mostly sedentary</option><option value="1.375">Light activity</option><option value="1.55" selected>Moderate activity</option><option value="1.725">High activity</option></select></div></div>
+<div class="actions"><button type="submit" class="btn-calc">Calculate</button><button type="reset" class="btn-reset">Reset</button></div>
+<p id="error" class="error" role="alert" hidden></p>
+</form><noscript><p>Enable JavaScript to use this calculator. The method is explained below.</p></noscript></section>
+<section class="card result-panel" aria-labelledby="results-heading"><h2 id="results-heading">Your estimate</h2>
+<div id="result" role="status" aria-live="polite" aria-atomic="true" hidden><dl><div class="primary-result"><dt>Estimated energy expenditure (kcal/day)</dt><dd data-key="maintenance" data-format="number">—</dd></div></dl></div>
+<p class="result-placeholder" hidden>Enter valid values and select Calculate to see your results.</p><p class="notice">For educational purposes only. The figure is not an intake target or weight-loss plan. Not intended for children, pregnancy, breastfeeding, eating disorder recovery or medical nutrition care. Discuss individualized nutrition needs with a qualified health professional.</p></section>
+</div>
+<article class="card guide"><h2>Understand the energy expenditure estimate</h2><p>The Mifflin–St Jeor resting-energy equation uses weight in kilograms, height in centimeters, age and an equation variant. Multiplying its estimate by the selected approximate activity factor gives a rough estimate of total daily energy expenditure. The equation was studied in adults aged 19–78. See <a href="https://pubmed.ncbi.nlm.nih.gov/2305711/">the original study</a> for the resting-energy equation.</p><h3>Example and interpretation</h3><p>Activity varies substantially among individuals. Estimates from a mathematical equation are not measurements of metabolism or individualized dietary recommendations.</p></article>
+<section class="related"><h2>Related calculators</h2><ul><li><a href="bmi-calculator.html">Adult BMI calculator</a></li><li><a href="age-calculator.html">Exact age calculator</a></li><li><a href="percentage-calculator.html">Percentage change calculator</a></li></ul></section>
+</main>
+<footer><nav aria-label="Footer navigation"><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav><p>© 2026 Habari Calculators. All rights reserved.</p></footer>
+</body>
+</html>
