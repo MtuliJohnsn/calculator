@@ -38,6 +38,7 @@ try:
             assert dimensions==[size,size],asset
         cards=page.locator('.tool-card')
         assert cards.count()==28
+        assert page.locator('.tool-card[href="fuel-cost-calculator.html"] h3').inner_text()=='Fuel & Road Trip Cost Calculator'
         paths=[a.get_attribute('href') for a in cards.all()]
         page.locator('#tool-search').fill('mortgage')
         assert page.locator('.tool-card:visible').count()==2
@@ -104,6 +105,13 @@ try:
             page.locator('form button[type=reset]').click()
             page.locator('#result').wait_for(state='visible')
         page.goto(base+'fuel-cost-calculator.html')
+        assert page.locator('h1').inner_text()=='Fuel & Road Trip Cost Calculator'
+        assert page.title()=='Fuel & Road Trip Cost Calculator | Habari Calculators'
+        assert page.locator('.driver-fields legend').inner_text()=='Driver earnings (optional)'
+        for name in ('earnings','otherCosts','workHours'):
+            assert page.locator('#'+name).input_value()==''
+            assert page.locator('#'+name).get_attribute('required') is None
+        assert page.locator('[data-driver-result]:visible').count()==0
         assert page.locator('[data-key="cost"]').inner_text()=='$40.63'
         page.locator('#dist').fill('700')
         page.locator('form button[type=submit]').click()

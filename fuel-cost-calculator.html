@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fuel, road trip &amp; driver earnings calculator | Habari Calculators</title>
-<meta name="description" content="Estimate fuel cost for road trips or calculate net earnings per mile and hour for Uber, DoorDash and other rideshare and delivery work.">
+<title>Fuel &amp; Road Trip Cost Calculator | Habari Calculators</title>
+<meta name="description" content="Estimate fuel costs and gallons needed using distance, vehicle MPG and fuel price. Optionally estimate earnings for Uber, Lyft and DoorDash driving.">
 <link rel="canonical" href="https://calculator.habari.uk/fuel-cost-calculator.html">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Fuel, road trip &amp; driver earnings calculator | Habari Calculators">
-<meta property="og:description" content="Estimate fuel cost for road trips or calculate net earnings per mile and hour for Uber, DoorDash and other rideshare and delivery work.">
+<meta property="og:title" content="Fuel &amp; Road Trip Cost Calculator | Habari Calculators">
+<meta property="og:description" content="Estimate fuel costs and gallons needed using distance, vehicle MPG and fuel price. Optionally estimate earnings for Uber, Lyft and DoorDash driving.">
 <meta property="og:url" content="https://calculator.habari.uk/fuel-cost-calculator.html">
 <meta property="og:site_name" content="Habari Calculators">
 <meta name="twitter:card" content="summary">
@@ -26,12 +26,12 @@
 <header><div class="nav-wrap"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span><span>Habari<span class="brand-name-sub"> Calculators</span></span></a><nav class="main-nav" aria-label="Main navigation"><a href="/#money">Money</a><a href="/#business">Business</a><a href="/#everyday">Everyday</a><a href="/">Home</a></nav><a class="header-contact" href="contact.html">Contact</a></div></header>
 <main id="main" class="container">
 <p class="breadcrumb"><a href="/">Home</a> / Everyday</p>
-<div class="page-heading"><h1>Fuel, road trip &amp; driver earnings calculator</h1><p>Estimate fuel cost for road trips or calculate net earnings per mile and hour for Uber, DoorDash and other rideshare and delivery work.</p></div>
+<div class="page-heading"><h1>Fuel &amp; Road Trip Cost Calculator</h1><p>Estimate fuel costs and gallons needed using distance, vehicle MPG and fuel price. Optionally estimate earnings for Uber, Lyft and DoorDash driving.</p></div>
 <div class="calc-layout">
 <section class="card calculator-input"><h2>Enter your values</h2>
 <form data-calculator="fuel">
 <div class="grid"><div class="field"><label for="dist">Total trip or shift distance (miles)</label><input id="dist" name="dist" type="number" value="350" required min="0" max="1e+12" step="any" inputmode="decimal"></div><div class="field"><label for="mpg">Vehicle efficiency (miles per US gallon)</label><input id="mpg" name="mpg" type="number" value="28" required min="0.01" max="1e+12" step="any" inputmode="decimal"></div><div class="field"><label for="price">Fuel price ($ per US gallon)</label><input id="price" name="price" type="number" value="3.25" required min="0" max="1e+12" step="any" inputmode="decimal"></div></div>
-<fieldset class="driver-fields"><legend>Driver earnings (optional)</legend><p class="field-note">For rideshare and delivery shifts, enter the payout and any other costs for the same distance and time period.</p><div class="grid"><div class="field"><label for="earnings">Gross driver earnings ($)</label><input id="earnings" name="earnings" type="number" min="0" max="1e12" step="any" inputmode="decimal" placeholder="e.g. 120"><small>Include tips and bonuses; use payouts after app fees but before driving costs. Enter 0 if you earned nothing.</small></div><div class="field"><label for="otherCosts">Other driving expenses ($)</label><input id="otherCosts" name="otherCosts" type="number" min="0" max="1e12" step="any" inputmode="decimal" placeholder="e.g. 10"><small>Tolls, parking and any allocated maintenance or vehicle costs.</small></div><div class="field"><label for="workHours">Total working time (hours)</label><input id="workHours" name="workHours" type="number" min="0" max="1000000" step="any" inputmode="decimal" placeholder="e.g. 5"><small>Include waiting, pickups and unpaid driving time.</small></div></div></fieldset>
+<fieldset class="driver-fields"><legend>Driver earnings (optional)</legend><p class="field-note">Leave these fields blank for a fuel-only estimate. For rideshare or delivery shifts, enter your payout and any other costs for the same distance and time period.</p><div class="grid"><div class="field"><label for="earnings">Gross driver earnings ($)</label><input id="earnings" name="earnings" type="number" min="0" max="1e12" step="any" inputmode="decimal" placeholder="e.g. 120"><small>Include tips and bonuses; use payouts after app fees but before driving costs. Enter 0 if you earned nothing.</small></div><div class="field"><label for="otherCosts">Other driving expenses ($)</label><input id="otherCosts" name="otherCosts" type="number" min="0" max="1e12" step="any" inputmode="decimal" placeholder="e.g. 10"><small>Tolls, parking and any allocated maintenance or vehicle costs.</small></div><div class="field"><label for="workHours">Total working time (hours)</label><input id="workHours" name="workHours" type="number" min="0" max="1000000" step="any" inputmode="decimal" placeholder="e.g. 5"><small>Include waiting, pickups and unpaid driving time.</small></div></div></fieldset>
 <div class="actions"><button type="submit" class="btn-calc">Calculate</button><button type="reset" class="btn-reset">Reset</button></div>
 <p id="error" class="error" role="alert" hidden></p>
 </form><noscript><p>Enable JavaScript to use this calculator. The method is explained below.</p></noscript></section>
