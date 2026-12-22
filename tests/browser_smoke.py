@@ -22,6 +22,18 @@ try:
         errors=[]
         page.on('pageerror',lambda error:errors.append(str(error)))
         page.goto(base)
+        for asset in ['favicon.svg','favicon.png','favicon.ico','apple-touch-icon.png']:
+            response=page.request.get(base+asset)
+            assert response.status==200,asset
+            assert response.headers['content-type'].startswith('image/'),asset
+        assert page.request.get(base+'ads.txt').text().strip()=='google.com, pub-4699206995933389, DIRECT, f08c47fec0942fa0'
+        assert page.locator('meta[name="google-adsense-account"]').get_attribute('content')=='ca-pub-4699206995933389'
+        for asset,size in [('favicon.png',96),('apple-touch-icon.png',180)]:
+            dimensions=page.evaluate("""async path => {
+                const icon=new Image(); icon.src=path; await icon.decode();
+                return [icon.naturalWidth,icon.naturalHeight];
+            }""",base+asset)
+            assert dimensions==[size,size],asset
         cards=page.locator('.tool-card')
         assert cards.count()==16
         paths=[a.get_attribute('href') for a in cards.all()]

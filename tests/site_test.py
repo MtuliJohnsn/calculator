@@ -9,7 +9,7 @@ BASE='https://calculator.habari.uk/'
 class Page(HTMLParser):
     def __init__(self,p):
         super().__init__()
-        self.links=[]; self.ids=[]; self.labels=[]; self.inputs=[]; self.forms=[]; self.title=0; self.h1=0; self.canonical=[]; self.descriptions=[]; self.cards=[]; self.og=[]
+        self.links=[]; self.ids=[]; self.labels=[]; self.inputs=[]; self.forms=[]; self.title=0; self.h1=0; self.canonical=[]; self.descriptions=[]; self.cards=[]; self.og=[]; self.icons=[]; self.adsense=[]; self.scripts=[]
         self.feed(p.read_text())
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
@@ -23,6 +23,10 @@ class Page(HTMLParser):
         elif tag in ('a','link','script'):
             link=a.get('href') or a.get('src')
             if link:self.links.append(link)
+        if tag=='link' and a.get('rel') in ('icon','apple-touch-icon'):
+            self.icons.append((a.get('rel'),a.get('href'),a.get('type'),a.get('sizes')))
+        if tag=='meta' and a.get('name')=='google-adsense-account':self.adsense.append(a.get('content'))
+        if tag=='script' and a.get('src'):self.scripts.append(a['src'])
         if tag=='meta' and a.get('name')=='description':self.descriptions.append(a['content'])
         if tag=='meta' and a.get('property')=='og:url':self.og.append(a['content'])
         if tag=='a' and 'tool-card' in a.get('class','').split():self.cards.append(a['href'])
@@ -74,10 +78,34 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(sorted(PAGES['index.html'].cards),sorted(pages))
         self.assertEqual(PAGES['discount-calculator.htm'].forms,['discount'])
     def test_shared_favicon(self):
-        self.assertTrue((ROOT/'favicon.svg').is_file())
-        self.assertIn('!/favicon.svg',(ROOT/'.assetsignore').read_text().splitlines())
+        import struct
+        icons=[
+            ('icon','/favicon.ico','image/x-icon','16x16 32x32 48x48'),
+            ('icon','/favicon.png','image/png','96x96'),
+            ('icon','/favicon.svg','image/svg+xml','any'),
+            ('apple-touch-icon','/apple-touch-icon.png',None,'180x180')
+        ]
+        rules=(ROOT/'.assetsignore').read_text().splitlines()
+        for _,path,_,_ in icons:
+            self.assertTrue((ROOT/path.lstrip('/')).is_file())
+            self.assertIn('!'+path,rules)
         for name,p in PAGES.items():
-            self.assertIn('favicon.svg',p.links,name)
+            self.assertEqual(p.icons,icons,name)
+        for path,size in [('favicon.png',96),('apple-touch-icon.png',180)]:
+            data=(ROOT/path).read_bytes()
+            self.assertEqual(data[:8],b'\x89PNG\r\n\x1a\n')
+            self.assertEqual(struct.unpack('>II',data[16:24]),(size,size))
+        ico=(ROOT/'favicon.ico').read_bytes()
+        self.assertEqual(struct.unpack('<HHH',ico[:6]),(0,1,3))
+        self.assertEqual({tuple(ico[i:i+2]) for i in range(6,54,16)},{(16,16),(32,32),(48,48)})
+    def test_adsense_verification_only(self):
+        self.assertEqual((ROOT/'ads.txt').read_text().strip(),
+                         'google.com, pub-4699206995933389, DIRECT, f08c47fec0942fa0')
+        self.assertIn('!/ads.txt',(ROOT/'.assetsignore').read_text().splitlines())
+        for name,p in PAGES.items():
+            self.assertEqual(p.adsense,['ca-pub-4699206995933389'],name)
+            self.assertFalse(any('googlesyndication' in src or 'doubleclick' in src for src in p.scripts),name)
+            self.assertNotIn('adsbygoogle',(ROOT/name).read_text().lower(),name)
     def test_navigation_and_result_feedback(self):
         for name,p in PAGES.items():
             html=(ROOT/name).read_text()
