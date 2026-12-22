@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debt payoff planner | Habari Calculators</title>
+<meta name="description" content="Compare debt avalanche and snowball payoff order across up to three balances using a monthly budget.">
+<link rel="canonical" href="https://calculator.habari.uk/debt-payoff-planner.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Debt payoff planner | Habari Calculators">
+<meta property="og:description" content="Compare debt avalanche and snowball payoff order across up to three balances using a monthly budget.">
+<meta property="og:url" content="https://calculator.habari.uk/debt-payoff-planner.html">
+<meta property="og:site_name" content="Habari Calculators">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="style.css?v=20261222-professional">
+<script src="calculators.js?v=20261222-professional" defer></script>
+<script src="app.js?v=20261222-professional" defer></script>
+<meta name="google-adsense-account" content="ca-pub-4699206995933389">
+<link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="96x96">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#12453b">
+<script src="features.js?v=20261222-professional" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="nav-wrap"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span><span>Habari<span class="brand-name-sub"> Calculators</span></span></a><nav class="main-nav" aria-label="Main navigation"><a href="/#money">Money</a><a href="/#business">Business</a><a href="/#everyday">Everyday</a><a href="/">Home</a></nav><a class="header-contact" href="contact.html">Contact</a></div></header>
+<main id="main" class="container">
+<p class="breadcrumb"><a href="/">Home</a> / Money</p><div class="page-heading"><h1>Debt payoff planner</h1><p>Compare debt avalanche and snowball payoff order across up to three balances using a monthly budget.</p></div>
+<div class="calc-layout"><section class="card calculator-input"><h2>Enter your values</h2><form data-calculator="debtPlan"><div class="grid"><div class="field"><label for="budget">Total monthly payment budget ($)</label><input id="budget" name="budget" type="number" value="500" required min="0" max="1e12" step="any" inputmode="decimal"></div><div class="field"><label for="strategy">Payoff order</label><select id="strategy" name="strategy"><option value="avalanche" selected>Avalanche — highest APR first</option><option value="snowball">Snowball — smallest balance first</option></select></div><fieldset class="debt-fields"><legend>Debt 1</legend><div class="grid"><div class="field"><label for="balance1">Starting balance ($)</label><input id="balance1" name="balance1" type="number" value="3000" required min="0" max="1e12" step="any" inputmode="decimal"></div><div class="field"><label for="apr1">APR (%)</label><input id="apr1" name="apr1" type="number" value="20" required min="0" max="100" step="any" inputmode="decimal"></div><div class="field"><label for="min1">Minimum monthly payment ($)</label><input id="min1" name="min1" type="number" value="100" required min="0" max="1e12" step="any" inputmode="decimal"></div></div></fieldset><fieldset class="debt-fields"><legend>Debt 2</legend><div class="grid"><div class="field"><label for="balance2">Starting balance ($)</label><input id="balance2" name="balance2" type="number" value="1500" required min="0" max="1e12" step="any" inputmode="decimal"></div><div class="field"><label for="apr2">APR (%)</label><input id="apr2" name="apr2" type="number" value="10" required min="0" max="100" step="any" inputmode="decimal"></div><div class="field"><label for="min2">Minimum monthly payment ($)</label><input id="min2" name="min2" type="number" value="50" required min="0" max="1e12" step="any" inputmode="decimal"></div></div></fieldset><fieldset class="debt-fields"><legend>Debt 3</legend><div class="grid"><div class="field"><label for="balance3">Starting balance ($)</label><input id="balance3" name="balance3" type="number" value="0" required min="0" max="1e12" step="any" inputmode="decimal"></div><div class="field"><label for="apr3">APR (%)</label><input id="apr3" name="apr3" type="number" value="0" required min="0" max="100" step="any" inputmode="decimal"></div><div class="field"><label for="min3">Minimum monthly payment ($)</label><input id="min3" name="min3" type="number" value="0" required min="0" max="1e12" step="any" inputmode="decimal"></div></div></fieldset></div>
+<div class="actions"><button type="submit" class="btn-calc">Calculate</button><button type="reset" class="btn-reset">Reset</button></div><p id="error" class="error" role="alert" hidden></p></form><noscript><p>Enable JavaScript for interactive calculations. See the method below.</p></noscript></section>
+<section class="card result-panel" aria-labelledby="results-heading"><h2 id="results-heading">Your estimate</h2><div id="result" role="status" aria-live="polite" aria-atomic="true" hidden><dl><div class="primary-result"><dt>Estimated payoff time</dt><dd data-key="months" data-format="months">—</dd></div><div class="metric"><dt>Total estimated interest</dt><dd data-key="interest" data-format="money">—</dd></div><div class="metric"><dt>Total payments</dt><dd data-key="total" data-format="money">—</dd></div><div class="metric"><dt>Starting debt</dt><dd data-key="starting" data-format="money">—</dd></div></dl></div><p class="result-placeholder" hidden>Enter valid values and select Calculate to see your results.</p><p class="notice">Assumes no new charges, fixed APRs and fixed entered minimums, with monthly interest and monthly payments. Enter zero balances for unused debts.</p></section></div>
+<article class="card guide"><h2>Plan repayment across multiple debts</h2><p>Enter up to three debts with their current balances, annual percentage rates and monthly minimums. Your total payment budget must cover the minimums. Each month the calculator adds interest, pays the minimums and directs the remaining budget to the chosen highest-priority debt.</p><h3>Two payoff methods</h3><p>The avalanche method prioritizes the highest APR; the snowball method prioritizes the smallest remaining balance. As each debt is paid off its remaining payment allowance becomes available for another. Compare both with the same budget to see the modeled payoff time and interest.</p><h3>Use realistic terms</h3><p>A $1,000 balance at zero interest and a $100 monthly budget takes ten months to repay. Actual lenders may calculate interest daily, change their minimums, or charge fees. Use statements to check the assumptions, and do not include debts whose payments you have not budgeted for.</p></article><section class="related"><h2>Related calculators</h2><ul><li><a href="credit-card-payoff.html">Credit card payoff calculator</a></li><li><a href="loan-calculator.html">Loan payment calculator</a></li><li><a href="dti-ratio-calculator.html">Debt-to-income ratio calculator</a></li></ul></section></main>
+<footer><nav aria-label="Footer navigation"><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav><p>© 2026 Habari Calculators. All rights reserved.</p></footer>
+</body>
+</html>

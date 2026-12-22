@@ -173,3 +173,40 @@ test('fuel calculator preserves road trip mode and computes optional driver earn
   assert.throws(()=>c.fuel({dist:100,mpg:25,price:3.5,earnings:30,otherCosts:-1}));
   assert.throws(()=>c.fuel({dist:100,mpg:25,price:3.5,earnings:30,workHours:-1}));
 });
+
+test('paycheck effective rate and deductions',()=>{
+  const r=c.paycheck({gross:2000,preTax:100,postTax:50,taxRate:20,periods:26});
+  close(r.net,1470);close(r.annual,38220);close(r.tax,380);
+  assert.throws(()=>c.paycheck({gross:100,preTax:200,postTax:0,taxRate:20,periods:26}));
+});
+test('rental property cash flow and negative scenario',()=>{
+  const r=c.rental({price:225000,invested:55000,rent:1900,vacancy:5,expenses:650,debt:850});
+  close(r.cashflow,305);close(r.noi,13860);close(r.annual,3660);close(r.capRate,6.16);close(r.cashReturn,3660/55000*100);
+  assert.ok(c.rental({price:225000,invested:55000,rent:100,vacancy:100,expenses:650,debt:850}).cashflow<0);
+});
+test('retirement calculation with zero return, inflation adjustment',()=>{
+  const r=c.retirement({initial:20000,monthly:300,years:25,rate:0,inflation:0,withdrawal:4});
+  close(r.balance,110000);close(r.today,110000);close(r.monthlyIncome,110000*.04/12);
+  const r2=c.retirement({initial:1000,monthly:0,years:1,rate:0,inflation:10,withdrawal:4});close(r2.today,1000/1.1);
+});
+test('payoff planner budget, strategy, and zero interest',()=>{
+  const v={budget:100,strategy:'avalanche',balance1:1000,apr1:0,min1:0,balance2:0,apr2:0,min2:0,balance3:0,apr3:0,min3:0};
+  const r=c.debtPlan(v);assert.equal(r.months,10);close(r.interest,0);close(r.total,1000);
+  assert.throws(()=>c.debtPlan({...v,min1:101}));
+  const multiple={budget:300,balance1:3000,apr1:20,min1:80,balance2:500,apr2:4,min2:30,balance3:0,apr3:0,min3:0};
+  assert.ok(c.debtPlan({...multiple,strategy:'avalanche'}).interest<=c.debtPlan({...multiple,strategy:'snowball'}).interest);
+});
+test('manual currency rate and fees',()=>{
+  const v={amount:100,from:'USD',to:'EUR',rate:.9,fee:2};
+  assert.equal(c.currency(v).converted,'€88.20');assert.equal(c.currency(v).feeAmount,'€1.80');
+  assert.throws(()=>c.currency({...v,rate:0}));assert.throws(()=>c.currency({...v,to:'USD'}));
+});
+test('credit weighted GPA and empty course validation',()=>{
+  const v={credits1:3,grade1:'4',credits2:3,grade2:'3.7',credits3:3,grade3:'3',credits4:0,grade4:'4',credits5:0,grade5:'4',credits6:0,grade6:'4'};
+  close(c.gpa(v).gpa,32.1/9);assert.equal(c.gpa(v).credits,9);
+  assert.throws(()=>c.gpa({...v,credits1:0,credits2:0,credits3:0}));
+});
+test('metric fuel and driver profitability',()=>{
+  const r=c.fuel({units:'metric',dist:100,mpg:8,price:1.5,earnings:100,otherCosts:8,workHours:4});
+  close(r.gallons,8);close(r.cost,12);close(r.costPerMile,.12);close(r.net,80);close(r.netPerMile,.8);close(r.netPerHour,20);
+});
