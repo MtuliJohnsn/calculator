@@ -38,7 +38,7 @@
       if(pre>gross) throw new Error("Pre-tax deductions cannot exceed gross pay.");
       const tax=(gross-pre)*percent(v.taxRate,"Estimated combined tax rate");
       const net=gross-pre-tax-post;
-      return {net,tax,deductions:pre+post,annual:net*number(v.periods,"Pay periods per year",1,366,true)};
+      return {net,tax,deductions:pre+post,annual:net*number(Number(v.periods),"Pay periods per year",1,366,true)};
     },
     rental(v) {
       const price=positive(v.price,"Property price"), upfront=positive(v.invested,"Initial cash invested");

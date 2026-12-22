@@ -175,7 +175,7 @@ test('fuel calculator preserves road trip mode and computes optional driver earn
 });
 
 test('paycheck effective rate and deductions',()=>{
-  const r=c.paycheck({gross:2000,preTax:100,postTax:50,taxRate:20,periods:26});
+  const r=c.paycheck({gross:2000,preTax:100,postTax:50,taxRate:20,periods:"26"});
   close(r.net,1470);close(r.annual,38220);close(r.tax,380);
   assert.throws(()=>c.paycheck({gross:100,preTax:200,postTax:0,taxRate:20,periods:26}));
 });
