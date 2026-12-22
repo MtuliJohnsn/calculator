@@ -159,3 +159,17 @@ test('TDEE estimates expenditure only and rejects out-of-range age or activity',
   assert.throws(()=>c.tdee({age:17,wt:175,ht:70,sex:"m",act:"1.55"}));
   assert.throws(()=>c.tdee({age:28,wt:175,ht:70,sex:"m",act:"0.1"}));
 });
+
+test('fuel calculator preserves road trip mode and computes optional driver earnings',()=>{
+  const road=c.fuel({dist:100,mpg:25,price:3.5});
+  assert.equal(road.driverMode,false);close(road.cost,14);
+  const driver=c.fuel({dist:100,mpg:25,price:3.5,earnings:120,otherCosts:10,workHours:5});
+  assert.equal(driver.driverMode,true);close(driver.totalCosts,24);close(driver.net,96);close(driver.netPerMile,.96);close(driver.netPerHour,19.2);
+  const loss=c.fuel({dist:100,mpg:20,price:4,earnings:0,otherCosts:5});
+  assert.equal(loss.driverMode,true);close(loss.net,-25);assert.equal(loss.netPerHour,null);
+  const parked=c.fuel({dist:0,mpg:25,price:3.5,earnings:20,workHours:2});
+  assert.equal(parked.netPerMile,null);close(parked.netPerHour,10);
+  assert.throws(()=>c.fuel({dist:100,mpg:25,price:3.5,earnings:-1}));
+  assert.throws(()=>c.fuel({dist:100,mpg:25,price:3.5,earnings:30,otherCosts:-1}));
+  assert.throws(()=>c.fuel({dist:100,mpg:25,price:3.5,earnings:30,workHours:-1}));
+});

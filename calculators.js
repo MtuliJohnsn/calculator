@@ -82,8 +82,13 @@
     },
     fuel(v) {
       const dist=money(v.dist), mpg=positive(v.mpg,"Miles per gallon"), price=money(v.price);
-      const gallons=dist/mpg;
-      return {cost:gallons*price,gallons,costPerMile:price/mpg};
+      const gallons=dist/mpg, cost=gallons*price;
+      const driverMode=v.earnings !== undefined && v.earnings !== null;
+      const earnings=money(v.earnings ?? 0), other=money(v.otherCosts ?? 0);
+      const hours=number(v.workHours ?? 0,"Working hours",0,1e6);
+      const totalCosts=cost+other, net=earnings-totalCosts;
+      return {cost,gallons,costPerMile:price/mpg,driverMode,earnings,other,totalCosts,net,
+        netPerMile:dist>0?net/dist:null,netPerHour:hours>0?net/hours:null};
     },
     electricity(v) {
       const watts=money(v.watts), hours=number(v.hrs,"Hours per day",0,24), rate=money(v.rate);

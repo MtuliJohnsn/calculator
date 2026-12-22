@@ -44,6 +44,23 @@ try:
         assert page.locator('.tool-card:visible[href="mortgage-calculator.html"]').count()==1
         assert page.locator('.tool-card:visible[href="rent-vs-buy-calculator.html"]').count()==1
         page.locator('#clear-search').click()
+        assert page.locator('#tool-search').input_value()==''
+        assert page.locator('.tool-card:visible').count()==28
+        page.locator('#tool-search').fill('fuel')
+        assert page.locator('.tool-card:visible').count()==1
+        # Mimic a third-party capture listener swallowing the later click.
+        page.evaluate("""() => window.addEventListener('click', event => {
+            if (event.target.closest('#clear-search')) {
+                event.preventDefault(); event.stopImmediatePropagation();
+            }
+        }, {capture:true, once:true})""")
+        page.locator('#clear-search').click()
+        assert page.locator('#tool-search').input_value()==''
+        assert page.locator('#search-status').inner_text()=='28 calculators available.'
+        page.locator('#tool-search').fill('doordash')
+        assert page.locator('.tool-card:visible').count()==1
+        page.locator('#clear-search').press('Enter')
+        assert page.locator('#tool-search').input_value()==''
         assert page.locator('.tool-card:visible').count()==28
         page.locator('#tool-search').fill('paycheck')
         assert page.locator('.tool-card:visible').count()==1
@@ -91,6 +108,23 @@ try:
         page.locator('#dist').fill('700')
         page.locator('form button[type=submit]').click()
         assert page.locator('[data-key="cost"]').inner_text()=='$81.25'
+        assert not page.locator('[data-key="net"]').is_visible()
+        for field,value in {'dist':'100','mpg':'25','price':'3.50','earnings':'120','otherCosts':'10','workHours':'5'}.items():
+            page.locator('#'+field).fill(value)
+        page.locator('form button[type=submit]').click()
+        for key,value in {'cost':'$14.00','totalCosts':'$24.00','net':'$96.00','netPerMile':'$0.96','netPerHour':'$19.20'}.items():
+            assert page.locator('[data-key="'+key+'"]').inner_text()==value,key
+        page.locator('.copy-result').click()
+        page.locator('.copy-status').wait_for(state='visible')
+        assert 'Net earnings after entered costs: $96.00' in page.evaluate('navigator.clipboard.readText()')
+        page.locator('#workHours').fill('')
+        page.locator('form button[type=submit]').click()
+        assert not page.locator('[data-key="netPerHour"]').is_visible()
+        page.locator('form button[type=reset]').click()
+        page.locator('#result').wait_for(state='visible')
+        assert page.locator('#earnings').input_value()==''
+        page.locator('[data-key="net"]').wait_for(state='hidden')
+        assert page.locator('[data-key="cost"]').inner_text()=='$40.63'
         page.goto(base+'tdee-calorie-calculator.html')
         assert page.locator('[data-key="maintenance"]').inner_text()=='2,744'
         page.locator('#act').select_option('1.2')
