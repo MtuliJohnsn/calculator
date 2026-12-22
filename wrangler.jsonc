@@ -14,5 +14,6 @@
       "custom_domain": true
     }
   ],
-  "main": "worker.mjs"
+  "main": "worker.mjs",
+  "previews": {}
 }

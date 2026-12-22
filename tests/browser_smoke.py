@@ -35,7 +35,7 @@ try:
         assert page.locator('.tool-card:visible').count()==16
         page.locator('#tool-search').fill('no-match-1234')
         assert page.locator('.tool-card:visible').count()==0
-        page.locator('.main-nav a[href="index.html#business"]').click()
+        page.locator('.main-nav a[href="/#business"]').click()
         assert page.locator('.tool-card:visible').count()==16
         page.evaluate('window.scrollTo(0, 600)')
         page.locator('.back-to-top').wait_for(state='visible')
