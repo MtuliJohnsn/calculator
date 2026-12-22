@@ -37,6 +37,13 @@ class SiteTest(unittest.TestCase):
                     target=unquote(u.path).lstrip('/') or ('index.html' if u.netloc or u.path=='/' else name)
                     self.assertTrue((ROOT/target).is_file(),target)
                     if u.fragment:self.assertIn(unquote(u.fragment),PAGES[target].ids)
+    def test_internal_links_prefer_canonical_urls(self):
+        for name,p in PAGES.items():
+            for link in p.links:
+                u=urlsplit(link)
+                if (u.scheme or u.netloc) and u.netloc != urlsplit(BASE).netloc:continue
+                with self.subTest(page=name,link=link):
+                    self.assertNotIn(u.path.lstrip('/'), ['index.html','discount-calculator.htm'])
     def test_accessible_inputs_unique_ids_and_headings(self):
         for name,p in PAGES.items():
             with self.subTest(page=name):
