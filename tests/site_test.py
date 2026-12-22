@@ -117,6 +117,11 @@ class SiteTest(unittest.TestCase):
             if p.forms:
                 self.assertIn('class="result-placeholder"',html,name)
                 self.assertIn('class="card calculator-input"',html,name)
+    def test_homepage_unique_ad_loaders(self):
+        html=(ROOT/'index.html').read_text()
+        # Keep existing zones, but never load the same integration twice.
+        self.assertEqual(html.count("s.dataset.zone='12549691'"),1)
+        self.assertEqual(html.count('src="https://quge5.com/88/tag.min.js"'),1)
     def test_worker_static_assets_configuration(self):
         import json
         config=json.loads((ROOT/'wrangler.jsonc').read_text())

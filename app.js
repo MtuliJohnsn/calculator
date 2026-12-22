@@ -83,13 +83,17 @@
       try {
         const values = {};
         form.querySelectorAll("input[name], select[name]").forEach(input => {
-          values[input.name] = input.type === "number" ? (input.name === "taxRate" && input.value === "" ? 0 : input.valueAsNumber) : input.value;
+          values[input.name] = input.type === "number" ? (!input.required && input.value === "" ? null : input.valueAsNumber) : input.value;
         });
         const computed = HabariCalculators[form.dataset.calculator](values);
         const rows = [...result.querySelectorAll("[data-key]")];
         const formatted = rows.map(row => format(computed[row.dataset.key],row.dataset.format));
         rows.forEach((row,i) => { row.textContent = formatted[i]; });
         result.querySelectorAll("[data-tax-result]").forEach(row => { row.hidden = !(values.taxRate > 0); });
+        result.querySelectorAll("[data-driver-result]").forEach(row => {
+          row.hidden = !computed.driverMode || (row.hasAttribute("data-driver-mile") && computed.netPerMile === null)
+            || (row.hasAttribute("data-driver-hour") && computed.netPerHour === null);
+        });
         const tipNote = result.querySelector("[data-tip-note]");
         if (tipNote) tipNote.textContent = computed.extra
           ? computed.extra + (computed.extra === 1 ? " person pays " : " people pay ") + usd.format(computed.highShare) + " each; everyone else pays " + usd.format(computed.share) + "."
@@ -127,7 +131,21 @@
     search.addEventListener("keydown", event => {
       if (event.key === "Escape") { clearSearch(); search.focus(); }
     });
-    document.getElementById("clear-search").addEventListener("click", () => { clearSearch(); search.focus(); });
+    const clearButton = document.getElementById("clear-search");
+    const resetSearch = () => { clearSearch(); search.focus(); };
+    // Complete a primary pointer activation before the later click event. A
+    // third-party document click handler can otherwise swallow that event.
+    // Keep the native click handler for keyboard and assistive technology.
+    let clearPointer = null;
+    window.addEventListener("pointerdown", event => {
+      clearPointer = event.isPrimary && event.button === 0 && clearButton.contains(event.target) ? event.pointerId : null;
+    }, true);
+    window.addEventListener("pointerup", event => {
+      if (clearPointer === event.pointerId && clearButton.contains(event.target)) resetSearch();
+      clearPointer = null;
+    }, true);
+    window.addEventListener("pointercancel", () => { clearPointer = null; }, true);
+    clearButton.addEventListener("click", resetSearch);
     document.querySelectorAll(".categories a, .main-nav a[href*=\"#\"]").forEach(link => link.addEventListener("click", clearSearch));
     filter();
   }

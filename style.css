@@ -178,3 +178,12 @@ footer{background:#12243f;color:white;border:0;padding:2.5rem 1rem 3rem}footer n
 
 /* Shared finishing touches */
 .benefit-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:0 0 1.5rem}.benefit-strip>div{background:#fff;border:1px solid var(--border);border-radius:16px;padding:1.1rem 1.3rem;box-shadow:var(--shadow)}.benefit-strip strong,.benefit-strip span{display:block}.benefit-strip strong{color:var(--ink);font-size:1.05rem}.benefit-strip span{color:var(--muted);font-size:.88rem}.popular-tools{margin:1.5rem 0 2rem}.popular-tools h2{font-size:1.15rem}.popular-links{display:flex;flex-wrap:wrap;gap:.6rem}.popular-links a{background:#fff;border:1px solid #cbdcf4;border-radius:999px;padding:.55rem 1rem;text-decoration:none;font-size:.9rem;font-weight:650}.popular-links a:hover{background:#eaf1ff}.tool-group#business .tool-icon{background:#e6f4ee;color:#16634a}.tool-group#everyday .tool-icon{background:#f0eaff;color:#6241a4}.tool-group{scroll-margin-top:1rem}.tool-card{transition:box-shadow .2s,border-color .2s,transform .2s}.tool-card:focus-visible{outline-offset:3px}.header-contact{white-space:nowrap}.guide p a{font-weight:600}.section-heading{padding-bottom:.5rem;border-bottom:1px solid var(--border)}@media(max-width:720px){.benefit-strip{grid-template-columns:1fr;gap:.6rem}.benefit-strip>div{padding:.8rem 1rem}.popular-links a{font-size:.85rem}.brand-name-sub{font-size:.95em}}
+
+/* Optional driver inputs and prominent net result. */
+.driver-fields{border:1px solid var(--border);border-radius:12px;padding:1rem;margin:0 0 1.25rem;min-width:0}
+.driver-fields legend{padding:0 .4rem;color:var(--ink);font-weight:750;font-size:1.02rem}
+.driver-fields .grid{margin-bottom:0}
+.driver-fields .field-note,.driver-fields small{display:block;color:var(--muted);font-size:.84rem;line-height:1.5;margin:.35rem 0}
+.result-panel .driver-net{background:#ffffff12;border:1px solid #ffffff35;border-radius:10px;padding:.8rem .7rem;margin-top:.85rem}
+.result-panel .driver-net dd{font-size:1.3rem}
+#clear-search{touch-action:manipulation}
