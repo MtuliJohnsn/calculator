@@ -9,7 +9,7 @@ test('root serves index without redirect and preserves query', async () => {
 });
 test('calculator paths and missing assets pass through unchanged', async () => {
   const env = { ASSETS: { fetch: async req => new Response(new URL(req.url).pathname, {status: req.url.endsWith('/missing') ? 404 : 200}) } };
-  for (const path of ['/age-calculator.html', '/style.css', '/sitemap.xml', '/missing']) {
+  for (const path of ['/age-calculator.html', '/style.css', '/sitemap.xml', '/favicon.svg', '/favicon.ico', '/favicon.png', '/apple-touch-icon.png', '/ads.txt', '/missing']) {
     const response = await worker.fetch(new Request('https://calculator.habari.uk'+path), env);
     assert.equal(await response.text(), path);
     assert.equal(response.status, path === '/missing' ? 404 : 200);
