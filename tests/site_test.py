@@ -74,7 +74,8 @@ class SiteTest(unittest.TestCase):
         self.assertIn('Sitemap: '+BASE+'sitemap.xml',(ROOT/'robots.txt').read_text())
     def test_catalog_matches_all_calculators(self):
         pages={name for name,p in PAGES.items() if p.forms and name!='discount-calculator.htm'}
-        self.assertEqual(len(pages),28)
+        self.assertEqual(len(pages),34)
+        self.assertTrue({'age-calculator.html','auto-loan-calculator.html','bmi-calculator.html','break-even-calculator.html','cd-interest-calculator.html','compound-interest.html','credit-card-payoff.html','discount-calculator.html','dti-ratio-calculator.html','electricity-cost-calculator.html','emergency-fund.html','final-grade-calculator.html','freelance-rate.html','fuel-cost-calculator.html','inflation-calculator.html','loan-calculator.html','mortgage-calculator.html','percentage-calculator.html','profit-margin.html','rent-vs-buy-calculator.html','roi-calculator.html','salary-calculator.html','sales-commission-calculator.html','savings-goal-calculator.html','stripe-paypal-fee-calculator.html','tdee-calorie-calculator.html','tip-calculator.html','unit-price-calculator.html'}.issubset(pages))
         self.assertEqual(sorted(PAGES['index.html'].cards),sorted(pages))
         self.assertEqual(PAGES['discount-calculator.htm'].forms,['discount'])
     def test_shared_favicon(self):
@@ -117,11 +118,32 @@ class SiteTest(unittest.TestCase):
             if p.forms:
                 self.assertIn('class="result-placeholder"',html,name)
                 self.assertIn('class="card calculator-input"',html,name)
-    def test_homepage_unique_ad_loaders(self):
+    def test_no_intrusive_ads_and_verification_preserved(self):
         html=(ROOT/'index.html').read_text()
-        # Keep existing zones, but never load the same integration twice.
-        self.assertEqual(html.count("s.dataset.zone='12549691'"),1)
-        self.assertEqual(html.count('src="https://quge5.com/88/tag.min.js"'),1)
+        self.assertNotIn('nap5k.com',html)
+        self.assertNotIn('quge5.com',html)
+        self.assertIn('name="monetag" content="f589f245eb7067eec27dc30be81d38bb"',html)
+    def test_pwa_assets_and_guides(self):
+        import json
+        manifest=json.loads((ROOT/'manifest.webmanifest').read_text())
+        self.assertEqual(manifest['start_url'],'/')
+        self.assertEqual(manifest['scope'],'/')
+        self.assertEqual(manifest['display'],'standalone')
+        for icon in manifest['icons']:
+            self.assertTrue((ROOT/icon['src'].lstrip('/')).is_file())
+        for name,p in PAGES.items():
+            source=(ROOT/name).read_text()
+            self.assertIn('/manifest.webmanifest',source)
+            self.assertIn('features.js?v=',source)
+            if p.forms:
+                self.assertIn('class="card guide"',source)
+                self.assertIn('class="related"',source)
+        cache=(ROOT/'service-worker.js').read_text()
+        for name,p in PAGES.items():
+            if p.forms and name!='discount-calculator.htm':
+                self.assertIn('/'+name,cache)
+        for asset in ['features.js','service-worker.js','manifest.webmanifest']:
+            self.assertIn('!/'+asset,(ROOT/'.assetsignore').read_text())
     def test_worker_static_assets_configuration(self):
         import json
         config=json.loads((ROOT/'wrangler.jsonc').read_text())

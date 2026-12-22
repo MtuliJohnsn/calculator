@@ -33,6 +33,63 @@
     return out;
   };
   const tools = {
+    paycheck(v) {
+      const gross=money(v.gross), pre=money(v.preTax), post=money(v.postTax);
+      if(pre>gross) throw new Error("Pre-tax deductions cannot exceed gross pay.");
+      const tax=(gross-pre)*percent(v.taxRate,"Estimated combined tax rate");
+      const net=gross-pre-tax-post;
+      return {net,tax,deductions:pre+post,annual:net*number(Number(v.periods),"Pay periods per year",1,366,true)};
+    },
+    rental(v) {
+      const price=positive(v.price,"Property price"), upfront=positive(v.invested,"Initial cash invested");
+      const rent=money(v.rent)*(1-percent(v.vacancy,"Vacancy allowance"));
+      const expenses=money(v.expenses), debt=money(v.debt), noi=(rent-expenses)*12, annual=noi-debt*12;
+      return {cashflow:annual/12,annual,noi,capRate:noi/price*100,cashReturn:annual/upfront*100};
+    },
+    retirement(v) {
+      const initial=money(v.initial), contribution=money(v.monthly);
+      const years=number(v.years,"Years until retirement",1,80,true), rate=number(v.rate,"Annual return",-99,100)/1200;
+      const inflation=percent(v.inflation,"Inflation"), withdrawal=percent(v.withdrawal,"Withdrawal rate");
+      let balance=initial;
+      for(let i=0;i<years*12;i++) balance=balance*(1+rate)+contribution;
+      const today=balance/Math.pow(1+inflation,years);
+      return {balance,today,contributed:initial+contribution*years*12,monthlyIncome:balance*withdrawal/12,todayIncome:today*withdrawal/12};
+    },
+    debtPlan(v) {
+      const budget=positive(v.budget,"Monthly payment budget");
+      const debts=[1,2,3].map(i=>({balance:money(v["balance"+i]),rate:percent(v["apr"+i],"APR")/12,min:money(v["min"+i]),id:i})).filter(d=>d.balance>0);
+      if (!["avalanche","snowball"].includes(v.strategy)) throw new Error("Select a payoff strategy.");
+      const starting=debts.reduce((a,d)=>a+d.balance,0);
+      if(debts.reduce((a,d)=>a+d.min,0)>budget) throw new Error("Monthly budget must cover the entered minimum payments.");
+      let interest=0, total=0, count=0;
+      while(debts.some(d=>d.balance>1e-8) && count<1200){
+        let remaining=budget;
+        for(const d of debts){const charge=d.balance*d.rate;d.balance+=charge;interest+=charge;const paid=Math.min(d.balance,d.min);d.balance-=paid;remaining-=paid;total+=paid;}
+        const order=debts.filter(d=>d.balance>1e-8).sort((a,b)=>v.strategy==="avalanche"?b.rate-a.rate||a.balance-b.balance:a.balance-b.balance||b.rate-a.rate);
+        for(const d of order){const paid=Math.min(d.balance,Math.max(0,remaining));d.balance-=paid;remaining-=paid;total+=paid;}
+        count++;
+        if(debts.some(d=>!Number.isFinite(d.balance))) throw new Error("Balance exceeds calculation range.");
+      }
+      if(debts.some(d=>d.balance>1e-8)) throw new Error("Payoff exceeds 100 years. Increase the budget or review the rates.");
+      return {months:count,interest,total,starting};
+    },
+    currency(v) {
+      const amount=money(v.amount), rate=number(v.rate,"Exchange rate",1e-8,1e9);
+      const codes=["USD","EUR","GBP","CAD","AUD","INR","KES","TZS","NGN","ZAR","JPY","CHF","CNY","AED","MXN","BRL"];
+      if(!codes.includes(v.from)||!codes.includes(v.to)) throw new Error("Select valid currencies.");
+      if(v.from===v.to && rate!==1) throw new Error("Use a rate of 1 for the same currency.");
+      const fee=percent(v.fee,"Exchange fee"), formatter=new Intl.NumberFormat("en-US",{style:"currency",currency:v.to});
+      return {converted:formatter.format(amount*rate*(1-fee)),gross:formatter.format(amount*rate),feeAmount:formatter.format(amount*rate*fee)};
+    },
+    gpa(v) {
+      let credits=0, points=0;
+      for(let i=1;i<=6;i++){
+        const credit=number(v["credits"+i],"Course credits",0,30), grade=number(Number(v["grade"+i]),"Grade points",0,4);
+        credits+=credit;points+=credit*grade;
+      }
+      if(!credits) throw new Error("Enter credits for at least one course.");
+      return {gpa:points/credits,credits,points};
+    },
     autoLoan(v) {
       const price=money(v.price), down=number(v.down,"Down payment",0,price);
       const trade=number(v.trade,"Net trade-in credit",0,price-down);
@@ -82,12 +139,13 @@
     },
     fuel(v) {
       const dist=money(v.dist), mpg=positive(v.mpg,"Miles per gallon"), price=money(v.price);
-      const gallons=dist/mpg, cost=gallons*price;
+      const metric=v.units==="metric";
+      const gallons=metric?dist*mpg/100:dist/mpg, cost=gallons*price;
       const driverMode=v.earnings !== undefined && v.earnings !== null;
       const earnings=money(v.earnings ?? 0), other=money(v.otherCosts ?? 0);
       const hours=number(v.workHours ?? 0,"Working hours",0,1e6);
       const totalCosts=cost+other, net=earnings-totalCosts;
-      return {cost,gallons,costPerMile:price/mpg,driverMode,earnings,other,totalCosts,net,
+      return {cost,gallons,costPerMile:metric?price*mpg/100:price/mpg,driverMode,earnings,other,totalCosts,net,
         netPerMile:dist>0?net/dist:null,netPerHour:hours>0?net/hours:null};
     },
     electricity(v) {
@@ -142,7 +200,7 @@
     credit(v) {
       const principal = money(v.balance), r = percent(v.apr,"APR")/12, pay = positive(v.payment,"Monthly payment");
       if (principal === 0) return {months:0,interest:0,total:0};
-      if (pay <= principal*r) throw new Error("Payment must exceed the first month's interest (" + (principal*r).toFixed(2) + " USD) to reduce the balance.");
+      if (pay <= principal*r) throw new Error("Payment must exceed the first month's interest (" + (principal*r).toFixed(2) + ") to reduce the balance.");
       const exact = r === 0 ? principal/pay : -Math.log1p(-principal*r/pay)/Math.log1p(r);
       if (!Number.isFinite(exact) || exact > 1200) throw new Error("Estimated payoff exceeds 100 years at this payment. Enter a higher payment.");
       let bal = principal, interest = 0, total = 0, count = 0;

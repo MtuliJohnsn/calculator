@@ -14,17 +14,19 @@
     window.scrollTo({top:0, behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
   });
   updateTop();
-  const usd = new Intl.NumberFormat("en-US", {style:"currency",currency:"USD"});
+  const currencyCodes = ["USD","EUR","GBP","CAD","AUD","INR","KES","TZS","NGN","ZAR","CHF","CNY","AED","MXN","BRL"];
+  const currentCurrency = () => { try {const c=localStorage.getItem("habari.currency"); return currencyCodes.includes(c)?c:"USD";} catch {return "USD";} };
+  const moneyFormat = (value, unit=false) => new Intl.NumberFormat("en-US", {style:"currency",currency:currentCurrency(),...(unit?{maximumFractionDigits:6,minimumFractionDigits:2}:{})}).format(value);
   const num = new Intl.NumberFormat("en-US", {maximumFractionDigits:2});
   const format = (value, type) => {
-    if (value === null) return type === "months" ? "Not reached at $0/month" : "Not defined";
+    if (value === null) return type === "months" ? "Not reached with zero monthly contribution" : "Not defined";
     if (typeof value !== "number") return String(value);
     if (!Number.isFinite(value)) throw new Error("The result is too large. Try smaller values.");
-    if (type === "money") return usd.format(value);
+    if (type === "money") return moneyFormat(value);
     if (type === "percent") return num.format(value) + "%";
     if (type === "months") return num.format(value) + (value === 1 ? " month" : " months");
     if (type === "bmi") return value.toFixed(1);
-    if (type === "unit") return "$" + value.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:6});
+    if (type === "unit") return moneyFormat(value,true);
     return num.format(value);
   };
   document.querySelectorAll("form[data-calculator]").forEach(form => {
@@ -96,8 +98,8 @@
         });
         const tipNote = result.querySelector("[data-tip-note]");
         if (tipNote) tipNote.textContent = computed.extra
-          ? computed.extra + (computed.extra === 1 ? " person pays " : " people pay ") + usd.format(computed.highShare) + " each; everyone else pays " + usd.format(computed.share) + "."
-          : "Everyone pays " + usd.format(computed.share) + ".";
+          ? computed.extra + (computed.extra === 1 ? " person pays " : " people pay ") + moneyFormat(computed.highShare) + " each; everyone else pays " + moneyFormat(computed.share) + "."
+          : "Everyone pays " + moneyFormat(computed.share) + ".";
         result.hidden = false;
         copy.hidden = false;
         placeholder.hidden = true;
@@ -106,6 +108,7 @@
         error.hidden = false;
       }
     };
+    document.addEventListener("habari:display-change", () => { if(!result.hidden) calculate(); });
     form.addEventListener("submit", event => { event.preventDefault(); calculate(); });
     form.addEventListener("input", clear);
     form.addEventListener("invalid",clear,true);
@@ -121,6 +124,7 @@
       let visible = 0;
       cards.forEach(card => {
         card.hidden = !words.every(word => (card.querySelector("h3").textContent + " " + card.querySelector("p").textContent + " " + (card.dataset.keywords || "")).toLowerCase().includes(word));
+        if (card.parentElement.classList.contains("tool-tile")) card.parentElement.hidden=card.hidden;
         if (!card.hidden) visible++;
       });
       groups.forEach(group => { group.hidden = !group.querySelector(".tool-card:not([hidden])"); });

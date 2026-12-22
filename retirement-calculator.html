@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retirement savings calculator | Habari Calculators</title>
+<meta name="description" content="Project retirement savings, contributions and illustrative income in future and inflation-adjusted terms.">
+<link rel="canonical" href="https://calculator.habari.uk/retirement-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Retirement savings calculator | Habari Calculators">
+<meta property="og:description" content="Project retirement savings, contributions and illustrative income in future and inflation-adjusted terms.">
+<meta property="og:url" content="https://calculator.habari.uk/retirement-calculator.html">
+<meta property="og:site_name" content="Habari Calculators">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="style.css?v=20261222-professional">
+<script src="calculators.js?v=20261222-professional" defer></script>
+<script src="app.js?v=20261222-professional" defer></script>
+<meta name="google-adsense-account" content="ca-pub-4699206995933389">
+<link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="96x96">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#12453b">
+<script src="features.js?v=20261222-professional" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="nav-wrap"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span><span>Habari<span class="brand-name-sub"> Calculators</span></span></a><nav class="main-nav" aria-label="Main navigation"><a href="/#money">Money</a><a href="/#business">Business</a><a href="/#everyday">Everyday</a><a href="/">Home</a></nav><a class="header-contact" href="contact.html">Contact</a></div></header>
+<main id="main" class="container">
+<p class="breadcrumb"><a href="/">Home</a> / Money</p><div class="page-heading"><h1>Retirement savings calculator</h1><p>Project retirement savings, contributions and illustrative income in future and inflation-adjusted terms.</p></div>
+<div class="calc-layout"><section class="card calculator-input"><h2>Enter your values</h2><form data-calculator="retirement"><div class="grid"><div class="field"><label for="initial">Current retirement savings ($)</label><input id="initial" name="initial" type="number" value="20000" required min="0" max="1e12" step="any" inputmode="decimal"></div><div class="field"><label for="monthly">Monthly contribution ($)</label><input id="monthly" name="monthly" type="number" value="300" required min="0" max="1e12" step="any" inputmode="decimal"></div><div class="field"><label for="years">Years until retirement</label><input id="years" name="years" type="number" value="25" required min="1" max="80" step="1" inputmode="decimal"></div><div class="field"><label for="rate">Assumed annual return (%)</label><input id="rate" name="rate" type="number" value="6" required min="-99" max="100" step="any" inputmode="decimal"></div><div class="field"><label for="inflation">Assumed annual inflation (%)</label><input id="inflation" name="inflation" type="number" value="2.5" required min="0" max="100" step="any" inputmode="decimal"></div><div class="field"><label for="withdrawal">Illustrative annual withdrawal (%)</label><input id="withdrawal" name="withdrawal" type="number" value="4" required min="0" max="100" step="any" inputmode="decimal"></div></div>
+<div class="actions"><button type="submit" class="btn-calc">Calculate</button><button type="reset" class="btn-reset">Reset</button></div><p id="error" class="error" role="alert" hidden></p></form><noscript><p>Enable JavaScript for interactive calculations. See the method below.</p></noscript></section>
+<section class="card result-panel" aria-labelledby="results-heading"><h2 id="results-heading">Your estimate</h2><div id="result" role="status" aria-live="polite" aria-atomic="true" hidden><dl><div class="primary-result"><dt>Projected retirement balance</dt><dd data-key="balance" data-format="money">—</dd></div><div class="metric"><dt>Balance in today’s purchasing power</dt><dd data-key="today" data-format="money">—</dd></div><div class="metric"><dt>Total invested</dt><dd data-key="contributed" data-format="money">—</dd></div><div class="metric"><dt>Illustrative monthly withdrawal</dt><dd data-key="monthlyIncome" data-format="money">—</dd></div><div class="metric"><dt>Withdrawal in today’s purchasing power</dt><dd data-key="todayIncome" data-format="money">—</dd></div></dl></div><p class="result-placeholder" hidden>Enter valid values and select Calculate to see your results.</p><p class="notice">Constant assumed return compounded monthly, end-of-month contributions, no account fees or taxes. Withdrawal is a scenario, not a safe-withdrawal recommendation.</p></section></div>
+<article class="card guide"><h2>Project savings toward retirement</h2><p>Enter your current savings and a monthly contribution. The calculator grows the balance using your assumed annual return divided by twelve and adds contributions at each month’s end. It also divides the ending balance by the assumed cumulative inflation factor.</p><h3>Compare time and contributions</h3><p>With zero investment return, $20,000 plus $300 monthly for 25 years equals $110,000. Positive returns could increase the balance, while negative returns can reduce it. Changing the contribution and time horizon helps you explore scenarios without assuming any particular result.</p><h3>Understand the income estimate</h3><p>The illustrative monthly withdrawal is the projected balance times the entered annual withdrawal rate divided by twelve. It does not simulate retirement spending, longevity or market volatility and is not a guarantee of sustainable income. Test several assumptions and consider fees, taxes and other income separately.</p></article><section class="related"><h2>Related calculators</h2><ul><li><a href="compound-interest.html">Compound interest calculator</a></li><li><a href="inflation-calculator.html">Inflation calculator</a></li><li><a href="savings-goal-calculator.html">Savings goal calculator</a></li></ul></section></main>
+<footer><nav aria-label="Footer navigation"><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav><p>© 2026 Habari Calculators. All rights reserved.</p></footer>
+</body>
+</html>

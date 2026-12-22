@@ -37,7 +37,7 @@ try:
             }""",base+asset)
             assert dimensions==[size,size],asset
         cards=page.locator('.tool-card')
-        assert cards.count()==28
+        assert cards.count()==34
         assert page.locator('.tool-card[href="fuel-cost-calculator.html"] h3').inner_text()=='Fuel & Road Trip Cost Calculator'
         paths=[a.get_attribute('href') for a in cards.all()]
         page.locator('#tool-search').fill('mortgage')
@@ -46,7 +46,7 @@ try:
         assert page.locator('.tool-card:visible[href="rent-vs-buy-calculator.html"]').count()==1
         page.locator('#clear-search').click()
         assert page.locator('#tool-search').input_value()==''
-        assert page.locator('.tool-card:visible').count()==28
+        assert page.locator('.tool-card:visible').count()==34
         page.locator('#tool-search').fill('fuel')
         assert page.locator('.tool-card:visible').count()==1
         # Mimic a third-party capture listener swallowing the later click.
@@ -57,20 +57,20 @@ try:
         }, {capture:true, once:true})""")
         page.locator('#clear-search').click()
         assert page.locator('#tool-search').input_value()==''
-        assert page.locator('#search-status').inner_text()=='28 calculators available.'
+        assert page.locator('#search-status').inner_text()=='34 calculators available.'
         page.locator('#tool-search').fill('doordash')
         assert page.locator('.tool-card:visible').count()==1
         page.locator('#clear-search').press('Enter')
         assert page.locator('#tool-search').input_value()==''
-        assert page.locator('.tool-card:visible').count()==28
+        assert page.locator('.tool-card:visible').count()==34
         page.locator('#tool-search').fill('paycheck')
-        assert page.locator('.tool-card:visible').count()==1
+        assert page.locator('.tool-card:visible').count()==2
         page.locator('#tool-search').press('Escape')
-        assert page.locator('.tool-card:visible').count()==28
+        assert page.locator('.tool-card:visible').count()==34
         page.locator('#tool-search').fill('no-match-1234')
         assert page.locator('.tool-card:visible').count()==0
         page.locator('.main-nav a[href="/#business"]').click()
-        assert page.locator('.tool-card:visible').count()==28
+        assert page.locator('.tool-card:visible').count()==34
         page.evaluate('window.scrollTo(0, 600)')
         page.locator('.back-to-top').wait_for(state='visible')
         page.locator('.back-to-top').click()
@@ -133,6 +133,49 @@ try:
         assert page.locator('#earnings').input_value()==''
         page.locator('[data-key="net"]').wait_for(state='hidden')
         assert page.locator('[data-key="cost"]').inner_text()=='$40.63'
+        # International measurement and monetary display preferences.
+        page.locator('#units').select_option('metric')
+        page.locator('#dist').fill('100')
+        page.locator('#mpg').fill('8')
+        page.locator('#price').fill('1.50')
+        page.locator('form button[type=submit]').click()
+        assert page.locator('[data-key="cost"]').inner_text()=='$12.00'
+        assert page.locator('[data-key="gallons"]').inner_text()=='8'
+        assert page.locator('[data-key="gallons"]').locator('..').locator('dt').inner_text()=='Fuel needed (liters)'
+        page.locator('#display-currency').select_option('EUR')
+        assert '€12.00'==page.locator('[data-key="cost"]').inner_text()
+        page.locator('#display-currency').select_option('USD')
+        # Favorites, saved result, and actual PNG download.
+        page.locator('.page-favorite').click()
+        assert page.locator('.page-favorite').get_attribute('aria-pressed')=='true'
+        page.get_by_role('button',name='Save result',exact=True).click()
+        assert 'Saved on this device' in page.locator('.action-status').inner_text()
+        assert page.locator('.page-history .history-item').count()==1
+        with page.expect_download() as download_info:
+            page.get_by_role('button',name='Download image',exact=True).click()
+        download=download_info.value
+        assert download.suggested_filename.endswith('.png')
+        assert download.path().read_bytes()[:8]==b'\x89PNG\r\n\x1a\n'
+        page.goto(base)
+        assert page.get_by_text('Your favorites',exact=True).is_visible()
+        assert page.get_by_text('Recently used',exact=True).is_visible()
+        assert page.locator('.personal-tools .history-item').count()==1
+        page.get_by_role('button',name='Toggle dark mode').click()
+        assert page.locator('html').get_attribute('data-theme')=='dark'
+        page.goto(base+'fuel-cost-calculator.html')
+        assert page.locator('html').get_attribute('data-theme')=='dark'
+        assert page.locator('.page-favorite').get_attribute('aria-pressed')=='true'
+        page.locator('.page-history .history-item summary').click()
+        page.get_by_role('button',name='Delete saved result',exact=True).click()
+        assert page.locator('.page-history .history-item').count()==0
+        page.get_by_role('button',name='Toggle dark mode').click()
+        # All new tool defaults calculate without errors (also checked in main loop).
+        page.goto(base+'paycheck-calculator.html')
+        assert page.locator('[data-key="net"]').inner_text()=='$1,470.00'
+        page.goto(base+'currency-converter.html')
+        assert page.locator('[data-key="converted"]').inner_text()=='€90.00'
+        page.goto(base+'gpa-calculator.html')
+        assert page.locator('[data-key="gpa"]').inner_text()=='3.57'
         page.goto(base+'tdee-calorie-calculator.html')
         assert page.locator('[data-key="maintenance"]').inner_text()=='2,744'
         page.locator('#act').select_option('1.2')
@@ -160,8 +203,16 @@ try:
         page.goto(base+'mortgage-calculator.html')
         if os.environ.get('SCREENSHOT_DIR'):
             page.screenshot(path=str(Path(os.environ['SCREENSHOT_DIR'])/'mobile.png'),full_page=True)
+        # Confirm the app service worker pre-caches an offline calculator.
+        page.goto(base)
+        page.evaluate('navigator.serviceWorker.ready')
+        page.wait_for_function('navigator.serviceWorker.controller !== null')
+        page.context.set_offline(True)
+        page.goto(base+'fuel-cost-calculator.html')
+        assert page.locator('[data-key="cost"]').inner_text()=='$40.63'
+        page.context.set_offline(False)
         assert not errors,errors
         browser.close()
-        print('Browser smoke passed: 28 calculators + legacy discount URL, search, calculate/reset/validation, copy results, keyboard search, scroll-to-top, mobile overflow, no JS errors.')
+        print('Browser smoke passed: 34 calculators + legacy discount URL, search, calculate/reset/validation, copy results, keyboard search, scroll-to-top, mobile overflow, no JS errors.')
 finally:
     server.shutdown()
