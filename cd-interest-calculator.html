@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CD interest calculator | Habari Calculators</title>
+<meta name="description" content="Estimate the ending value and interest earned on a certificate of deposit using APY.">
+<link rel="canonical" href="https://calculator.habari.uk/cd-interest-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CD interest calculator | Habari Calculators">
+<meta property="og:description" content="Estimate the ending value and interest earned on a certificate of deposit using APY.">
+<meta property="og:url" content="https://calculator.habari.uk/cd-interest-calculator.html">
+<meta property="og:site_name" content="Habari Calculators">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="style.css?v=20261222-tools">
+<script src="calculators.js?v=20261222-tools" defer></script>
+<script src="app.js?v=20261222-tools" defer></script>
+<meta name="google-adsense-account" content="ca-pub-4699206995933389">
+<link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="96x96">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="nav-wrap"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span><span>Habari<span class="brand-name-sub"> Calculators</span></span></a><nav class="main-nav" aria-label="Main navigation"><a href="/#money">Money</a><a href="/#business">Business</a><a href="/#everyday">Everyday</a><a href="/">Home</a></nav><a class="header-contact" href="contact.html">Contact</a></div></header>
+<main id="main" class="container">
+<p class="breadcrumb"><a href="/">Home</a> / Money</p>
+<div class="page-heading"><h1>CD interest calculator</h1><p>Estimate the ending value and interest earned on a certificate of deposit using APY.</p></div>
+<div class="calc-layout">
+<section class="card calculator-input"><h2>Enter your values</h2>
+<form data-calculator="cd">
+<div class="grid"><div class="field"><label for="dep">Initial deposit ($)</label><input id="dep" name="dep" type="number" value="10000" required min="0" max="1e+12" step="any" inputmode="decimal"></div><div class="field"><label for="apy">Annual percentage yield (%)</label><input id="apy" name="apy" type="number" value="4.5" required min="0" max="100" step="any" inputmode="decimal"></div><div class="field"><label for="months">Term length (months)</label><input id="months" name="months" type="number" value="18" required min="1" max="1200" step="1" inputmode="numeric"></div></div>
+<div class="actions"><button type="submit" class="btn-calc">Calculate</button><button type="reset" class="btn-reset">Reset</button></div>
+<p id="error" class="error" role="alert" hidden></p>
+</form><noscript><p>Enable JavaScript to use this calculator. The method is explained below.</p></noscript></section>
+<section class="card result-panel" aria-labelledby="results-heading"><h2 id="results-heading">Your estimate</h2>
+<div id="result" role="status" aria-live="polite" aria-atomic="true" hidden><dl><div class="primary-result"><dt>Ending balance</dt><dd data-key="balance" data-format="money">—</dd></div><div class="metric"><dt>Interest earned</dt><dd data-key="interest" data-format="money">—</dd></div></dl></div>
+<p class="result-placeholder" hidden>Enter valid values and select Calculate to see your results.</p><p class="notice">Assumes a constant APY, no additional deposits, withdrawals, taxes or early withdrawal penalties.</p></section>
+</div>
+<article class="card guide"><h2>Calculate CD interest from APY</h2><p>Multiply the starting deposit by (1 + APY as a decimal) raised to the number of years, including fractional years. APY already accounts for compounding, so do not multiply it by a separate compounding frequency.</p><h3>Example and interpretation</h3><p>A $10,000 deposit held for one year at 4.5% APY earns $450 if the rate and balance remain unchanged.</p></article>
+<section class="related"><h2>Related calculators</h2><ul><li><a href="compound-interest.html">Compound interest calculator</a></li><li><a href="savings-goal-calculator.html">Savings goal calculator</a></li><li><a href="inflation-calculator.html">Inflation calculator</a></li></ul></section>
+</main>
+<footer><nav aria-label="Footer navigation"><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav><p>© 2026 Habari Calculators. All rights reserved.</p></footer>
+</body>
+</html>

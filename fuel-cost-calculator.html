@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuel &amp; road trip cost calculator | Habari Calculators</title>
+<meta name="description" content="Estimate road trip fuel costs and gallons needed using distance, vehicle MPG and fuel price.">
+<link rel="canonical" href="https://calculator.habari.uk/fuel-cost-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fuel &amp; road trip cost calculator | Habari Calculators">
+<meta property="og:description" content="Estimate road trip fuel costs and gallons needed using distance, vehicle MPG and fuel price.">
+<meta property="og:url" content="https://calculator.habari.uk/fuel-cost-calculator.html">
+<meta property="og:site_name" content="Habari Calculators">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="style.css?v=20261222-tools">
+<script src="calculators.js?v=20261222-tools" defer></script>
+<script src="app.js?v=20261222-tools" defer></script>
+<meta name="google-adsense-account" content="ca-pub-4699206995933389">
+<link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="96x96">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="nav-wrap"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span><span>Habari<span class="brand-name-sub"> Calculators</span></span></a><nav class="main-nav" aria-label="Main navigation"><a href="/#money">Money</a><a href="/#business">Business</a><a href="/#everyday">Everyday</a><a href="/">Home</a></nav><a class="header-contact" href="contact.html">Contact</a></div></header>
+<main id="main" class="container">
+<p class="breadcrumb"><a href="/">Home</a> / Everyday</p>
+<div class="page-heading"><h1>Fuel &amp; road trip cost calculator</h1><p>Estimate road trip fuel costs and gallons needed using distance, vehicle MPG and fuel price.</p></div>
+<div class="calc-layout">
+<section class="card calculator-input"><h2>Enter your values</h2>
+<form data-calculator="fuel">
+<div class="grid"><div class="field"><label for="dist">Total trip distance (miles)</label><input id="dist" name="dist" type="number" value="350" required min="0" max="1e+12" step="any" inputmode="decimal"></div><div class="field"><label for="mpg">Vehicle efficiency (miles per US gallon)</label><input id="mpg" name="mpg" type="number" value="28" required min="0.01" max="1e+12" step="any" inputmode="decimal"></div><div class="field"><label for="price">Fuel price ($ per US gallon)</label><input id="price" name="price" type="number" value="3.25" required min="0" max="1e+12" step="any" inputmode="decimal"></div></div>
+<div class="actions"><button type="submit" class="btn-calc">Calculate</button><button type="reset" class="btn-reset">Reset</button></div>
+<p id="error" class="error" role="alert" hidden></p>
+</form><noscript><p>Enable JavaScript to use this calculator. The method is explained below.</p></noscript></section>
+<section class="card result-panel" aria-labelledby="results-heading"><h2 id="results-heading">Your estimate</h2>
+<div id="result" role="status" aria-live="polite" aria-atomic="true" hidden><dl><div class="primary-result"><dt>Estimated fuel cost</dt><dd data-key="cost" data-format="money">—</dd></div><div class="metric"><dt>Fuel needed (US gallons)</dt><dd data-key="gallons" data-format="number">—</dd></div><div class="metric"><dt>Fuel cost per mile</dt><dd data-key="costPerMile" data-format="unit">—</dd></div></dl></div>
+<p class="result-placeholder" hidden>Enter valid values and select Calculate to see your results.</p><p class="notice">Fuel only; excludes tolls, parking, maintenance, insurance and depreciation. This calculator uses distance you enter; it does not look up routes or live fuel prices.</p></section>
+</div>
+<article class="card guide"><h2>Estimate the cost of driving</h2><p>Divide total trip distance in miles by miles per US gallon. Multiply the gallons needed by the price per gallon. Include both legs of a round trip if you want its full cost. Use your real-world average fuel economy for the most useful estimate.</p><h3>Example and interpretation</h3><p>A 350-mile trip in a vehicle averaging 28 MPG uses 12.5 gallons. At $3.25 per gallon, fuel costs about $40.63.</p></article>
+<section class="related"><h2>Related calculators</h2><ul><li><a href="auto-loan-calculator.html">Auto loan calculator</a></li><li><a href="electricity-cost-calculator.html">Electricity cost calculator</a></li><li><a href="unit-price-calculator.html">Unit price comparison</a></li></ul></section>
+</main>
+<footer><nav aria-label="Footer navigation"><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a><a href="https://habari.uk">HABARI.uk</a></nav><p>© 2026 Habari Calculators. All rights reserved.</p></footer>
+</body>
+</html>

@@ -1,7 +1,7 @@
 # Habari Calculators
 Combine all types of calculators to make them easy for people to use.
 
-A static, dependency-free website with 16 free calculators. All calculator inputs
+A static, dependency-free website with 28 free calculators. All calculator inputs
 and calculations stay in the browser; no API keys, sign-up, or build step.
 
 ## Run locally
