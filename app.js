@@ -109,7 +109,7 @@
     form.addEventListener("submit", event => { event.preventDefault(); calculate(); });
     form.addEventListener("input", clear);
     form.addEventListener("invalid",clear,true);
-    form.addEventListener("reset", () => setTimeout(calculate,0));
+    form.addEventListener("reset", () => { clear(); setTimeout(calculate,0); });
     calculate();
   });
   const search = document.getElementById("tool-search");

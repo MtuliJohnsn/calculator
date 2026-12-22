@@ -123,7 +123,8 @@ try:
         page.locator('form button[type=reset]').click()
         page.locator('#result').wait_for(state='visible')
         assert page.locator('#earnings').input_value()==''
-        assert not page.locator('[data-key="net"]').is_visible()
+        page.locator('[data-key="net"]').wait_for(state='hidden')
+        assert page.locator('[data-key="cost"]').inner_text()=='$40.63'
         page.goto(base+'tdee-calorie-calculator.html')
         assert page.locator('[data-key="maintenance"]').inner_text()=='2,744'
         page.locator('#act').select_option('1.2')
