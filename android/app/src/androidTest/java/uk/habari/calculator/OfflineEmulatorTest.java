@@ -11,6 +11,7 @@ import android.graphics.Bitmap;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.WebView;
@@ -75,7 +76,14 @@ public class OfflineEmulatorTest {
             if(Boolean.TRUE.equals(last))return;
             SystemClock.sleep(200);
         } while(SystemClock.elapsedRealtime()<deadline);
-        fail("Timed out: "+label+"; last result="+last);
+        AtomicReference<String> history=new AtomicReference<>();
+        inst.runOnMainSync(()->{
+            android.webkit.WebBackForwardList items=web.copyBackForwardList();
+            StringBuilder details=new StringBuilder("current="+items.getCurrentIndex()+" ");
+            for(int i=0;i<items.getSize();i++)details.append(i).append(":").append(items.getItemAtIndex(i).getUrl()).append(" ");
+            history.set(details.toString());
+        });
+        fail("Timed out: "+label+"; last result="+last+"; actual URL="+js("location.href")+"; history="+history.get());
     }
 
     private void nativeButton(String label) {
@@ -100,6 +108,22 @@ public class OfflineEmulatorTest {
     private void clickByText(String text) throws Exception {
         String script="(()=>{const b=Array.from(document.querySelectorAll('button')).find(x=>x.textContent.trim()==="+JSONObject.quote(text)+");if(!b)return false;b.click();return true})()";
         assertEquals("button: "+text,true,js(script));
+    }
+
+    private void tapWeb(String selector) throws Exception {
+        String q=JSONObject.quote(selector);
+        js("document.querySelector("+q+").scrollIntoView({block:'center',inline:'center'})");
+        SystemClock.sleep(400);
+        JSONArray rect=new JSONArray((String)js("(()=>{let r=document.querySelector("+q+").getBoundingClientRect();return JSON.stringify([r.left+r.width/2,r.top+r.height/2,innerWidth])})()"));
+        int[] xy=new int[2];
+        AtomicReference<Integer> width=new AtomicReference<>();
+        inst.runOnMainSync(()->{web.getLocationOnScreen(xy);width.set(web.getWidth());});
+        double factor=width.get()/rect.getDouble(2);
+        float x=(float)(xy[0]+rect.getDouble(0)*factor),y=(float)(xy[1]+rect.getDouble(1)*factor);
+        long t=SystemClock.uptimeMillis();
+        MotionEvent down=MotionEvent.obtain(t,t,MotionEvent.ACTION_DOWN,x,y,0);
+        MotionEvent up=MotionEvent.obtain(t,t+80,MotionEvent.ACTION_UP,x,y,0);
+        try { inst.sendPointerSync(down);inst.sendPointerSync(up); } finally {down.recycle();up.recycle();}
     }
 
     private void screenshot(String name) throws Exception {
@@ -166,7 +190,7 @@ public class OfflineEmulatorTest {
             nativeButton("Favorites");
             waitJs("location.pathname==='/favorites.html' && document.querySelectorAll('#favorite-list a').length===1","Native Favorites tab");
             screenshot("emulator-favorites.png");
-            js("document.querySelector('#favorite-list a').click()");
+            tapWeb("#favorite-list a");
             waitJs("location.pathname==='/salary-calculator.html' && !!document.querySelector('.page-favorite')","Favorite calculator link");
             nativeButton("Back");
             waitJs("location.pathname==='/favorites.html'","Native back button");
