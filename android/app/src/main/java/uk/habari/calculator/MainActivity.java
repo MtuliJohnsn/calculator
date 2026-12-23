@@ -95,6 +95,12 @@ public final class MainActivity extends Activity {
         nav.addView(navButton("Back",this::back));
         root.addView(nav,new LinearLayout.LayoutParams(-1,-2));
         setContentView(root);
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, () -> {
+                    if(web.canGoBack()) web.goBack(); else finish();
+                });
+        }
         if (state == null || web.restoreState(state) == null) open("index.html");
     }
     private Button navButton(String label, Runnable action) {
@@ -110,6 +116,8 @@ public final class MainActivity extends Activity {
     }
     private void open(String page) { web.loadUrl(ROOT + page); }
     private void back() { if (web.canGoBack()) web.goBack(); else open("index.html"); }
+    // Legacy callback is only needed on devices before Android 13; modern gestures use the dispatcher above.
+    @android.annotation.SuppressLint("GestureBackNavigation")
     @Override public void onBackPressed() { if(web.canGoBack()) web.goBack(); else super.onBackPressed(); }
     @Override protected void onSaveInstanceState(Bundle state) { web.saveState(state); super.onSaveInstanceState(state); }
     @Override protected void onDestroy() { if(web!=null){web.removeJavascriptInterface("HabariAndroid"); web.destroy();} super.onDestroy(); }
