@@ -1,0 +1,201 @@
+package uk.habari.calculator;
+
+import android.app.Activity;
+import android.app.Instrumentation;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.os.SystemClock;
+import android.provider.Settings;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.webkit.WebView;
+import android.widget.Button;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.json.JSONTokener;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import java.io.FileOutputStream;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+import static org.junit.Assert.*;
+
+@RunWith(AndroidJUnit4.class)
+public class OfflineEmulatorTest {
+    private final Instrumentation inst = InstrumentationRegistry.getInstrumentation();
+    private final Context context = inst.getTargetContext();
+    private Activity activity;
+    private WebView web;
+
+    private Activity launch() {
+        Intent i = new Intent(context, MainActivity.class);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        Activity a = inst.startActivitySync(i);
+        inst.waitForIdleSync();
+        inst.runOnMainSync(() -> web=find(a.getWindow().getDecorView(), WebView.class, null));
+        assertNotNull("Native WebView exists", web);
+        return a;
+    }
+
+    private <T extends View> T find(View v, Class<T> type, String label) {
+        if (type.isInstance(v) && (label == null ||
+                (v instanceof Button && label.contentEquals(((Button)v).getText())))) return type.cast(v);
+        if(v instanceof ViewGroup) {
+            ViewGroup g=(ViewGroup)v;
+            for(int i=0;i<g.getChildCount();i++) {
+                T match=find(g.getChildAt(i),type,label);
+                if(match!=null)return match;
+            }
+        }
+        return null;
+    }
+
+    private Object js(String code) throws Exception {
+        CountDownLatch done = new CountDownLatch(1);
+        AtomicReference<String> response=new AtomicReference<>();
+        inst.runOnMainSync(()->web.evaluateJavascript(code,v->{response.set(v);done.countDown();}));
+        assertTrue("JavaScript callback timed out",done.await(10,TimeUnit.SECONDS));
+        if(response.get()==null)return JSONObject.NULL;
+        return new JSONTokener(response.get()).nextValue();
+    }
+
+    private void waitJs(String expression, String label) throws Exception {
+        long deadline=SystemClock.elapsedRealtime()+20000;
+        Object last=null;
+        do {
+            last=js(expression);
+            if(Boolean.TRUE.equals(last))return;
+            SystemClock.sleep(200);
+        } while(SystemClock.elapsedRealtime()<deadline);
+        fail("Timed out: "+label+"; last result="+last);
+    }
+
+    private void nativeButton(String label) {
+        inst.runOnMainSync(()->{
+            Button b=find(activity.getWindow().getDecorView(),Button.class,label);
+            assertNotNull("Native button "+label,b);
+            assertTrue(b.performClick());
+        });
+    }
+
+    private void homeReady() throws Exception {
+        waitJs("location.pathname==='/index.html' && document.readyState==='complete' && document.querySelectorAll('.tool-card').length===34 && !!document.querySelector('.theme-toggle')","Home ready");
+    }
+
+    private void openCalculator(String href) throws Exception {
+        String path=JSONObject.quote("/"+href);
+        // Load only links present in the packaged directory.
+        js("location.href="+JSONObject.quote(href));
+        waitJs("location.pathname==="+path+" && document.readyState==='complete' && !!document.querySelector('.page-favorite')",href);
+    }
+
+    private void clickByText(String text) throws Exception {
+        String script="(()=>{const b=Array.from(document.querySelectorAll('button')).find(x=>x.textContent.trim()==="+JSONObject.quote(text)+");if(!b)return false;b.click();return true})()";
+        assertEquals("button: "+text,true,js(script));
+    }
+
+    private void screenshot(String name) throws Exception {
+        Bitmap bmp=inst.getUiAutomation().takeScreenshot();
+        assertNotNull("Emulator screenshot",bmp);
+        try(FileOutputStream out=context.openFileOutput(name,Context.MODE_PRIVATE)){
+            assertTrue(bmp.compress(Bitmap.CompressFormat.PNG,100,out));
+        } finally { bmp.recycle(); }
+    }
+
+    @Test public void realWebViewOfflineAndNativeActions() throws Exception {
+        assertEquals("Airplane mode must be enabled",1,Settings.Global.getInt(context.getContentResolver(),Settings.Global.AIRPLANE_MODE_ON,0));
+        assertEquals("App must not request internet",PackageManager.PERMISSION_DENIED,context.checkSelfPermission("android.permission.INTERNET"));
+        activity=launch();
+        try {
+            homeReady();
+            screenshot("emulator-home.png");
+            JSONArray links=new JSONArray((String)js("JSON.stringify(Array.from(document.querySelectorAll('.tool-card'),a=>a.getAttribute('href')))"));
+            assertEquals(34,links.length());
+            for(int i=0;i<links.length();i++){
+                String href=links.getString(i);
+                openCalculator(href);
+                assertEquals(true,js("!!document.querySelector('form[data-calculator]')"));
+                clickByText("Calculate");
+                waitJs("['#result','#error'].some(s=>{const e=document.querySelector(s);return e&&!e.hidden&&getComputedStyle(e).display!=='none'})",href+" calculation");
+                android.util.Log.i("HABARI_TEST","PASS calculator "+href);
+            }
+
+            openCalculator("salary-calculator.html");
+            js("document.getElementById('rate').value='25';document.getElementById('hours').value='40';document.getElementById('weeks').value='52'");
+            clickByText("Calculate");
+            waitJs("!document.querySelector('#result').hidden && document.querySelector('[data-key=annual]').textContent.includes('52,000')","Salary calculation $52,000");
+            screenshot("emulator-salary.png");
+            clickByText("Copy results");
+            AtomicReference<String> clipboard=new AtomicReference<>();
+            inst.runOnMainSync(()->{
+                ClipboardManager cm=(ClipboardManager)context.getSystemService(Context.CLIPBOARD_SERVICE);
+                if(cm.hasPrimaryClip())clipboard.set(cm.getPrimaryClip().getItemAt(0).coerceToText(context).toString());
+            });
+            assertNotNull("Native clipboard",clipboard.get());
+            assertTrue(clipboard.get().contains("52,000"));
+
+            // Intercept the outgoing Android intents, without actually sharing data or writing files.
+            Instrumentation.ActivityMonitor share=inst.addMonitor(new IntentFilter(Intent.ACTION_CHOOSER),null,true);
+            try {
+                clickByText("Share results");
+                waitJs("document.body.innerText.includes('Share menu opened.')","Share action");
+                inst.waitForIdleSync();
+                assertTrue("Native share chooser dispatched",share.getHits()>0);
+            } finally { inst.removeMonitor(share); }
+            IntentFilter filter=new IntentFilter(Intent.ACTION_CREATE_DOCUMENT);
+            filter.addCategory(Intent.CATEGORY_OPENABLE);
+            filter.addDataType("image/png");
+            Instrumentation.ActivityMonitor export=inst.addMonitor(filter,new Instrumentation.ActivityResult(Activity.RESULT_CANCELED,null),true);
+            try {
+                clickByText("Download image");
+                waitJs("document.body.innerText.includes('Choose where to save your result.')","PNG export action");
+                inst.waitForIdleSync();
+                assertTrue("Native export document intent dispatched",export.getHits()>0);
+            } finally { inst.removeMonitor(export); }
+
+            clickByText("Save result");
+            js("document.querySelector('.page-favorite').click()");
+            nativeButton("Favorites");
+            waitJs("location.pathname==='/favorites.html' && document.querySelectorAll('#favorite-list a').length===1","Native Favorites tab");
+            screenshot("emulator-favorites.png");
+            js("document.querySelector('#favorite-list a').click()");
+            waitJs("location.pathname==='/salary-calculator.html' && !!document.querySelector('.page-favorite')","Favorite calculator link");
+            nativeButton("Back");
+            waitJs("location.pathname==='/favorites.html'","Native back button");
+            nativeButton("Home");
+            homeReady();
+            assertEquals(true,js("document.body.innerText.includes('Saved calculations')"));
+            js("document.querySelector('#tool-search').value='mortgage';document.querySelector('#tool-search').dispatchEvent(new Event('input',{bubbles:true}))");
+            waitJs("Array.from(document.querySelectorAll('.tool-card')).filter(x=>x.getClientRects().length).length>0 && Array.from(document.querySelectorAll('.tool-card')).filter(x=>x.getClientRects().length).length<34","Search narrows directory");
+            js("document.querySelector('.theme-toggle').click()");
+            String theme=(String)js("document.documentElement.dataset.theme");
+            assertTrue("dark".equals(theme)||"light".equals(theme));
+            nativeButton("Favorites");
+            waitJs("location.pathname==='/favorites.html' && document.querySelectorAll('#favorite-list a').length===1","Favorite before relaunch");
+            inst.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
+            homeReady();
+
+            inst.runOnMainSync(activity::finish);
+            inst.waitForIdleSync();
+            activity=launch();
+            homeReady();
+            assertEquals("Theme persisted across activity restart",theme,js("document.documentElement.dataset.theme"));
+            assertEquals(true,js("document.body.innerText.includes('Saved calculations')"));
+            nativeButton("Favorites");
+            waitJs("location.pathname==='/favorites.html' && document.querySelectorAll('#favorite-list a').length===1","Favorite persisted across restart");
+            js("document.querySelector('#favorite-list button').click()");
+            waitJs("document.querySelector('#favorite-list').textContent.includes('No favorites')","Remove favorite");
+            android.util.Log.i("HABARI_TEST","PASS 34 calculator screens; offline, clipboard, share/export intents, native navigation/back, search, history, theme and favorites persistence");
+        } finally {
+            if(activity!=null)inst.runOnMainSync(activity::finish);
+        }
+    }
+}

@@ -18,3 +18,6 @@ The GitHub Actions Android build workflow on the dedicated branch runs the same 
 - Use Android Studio's Generate Signed Bundle flow; keep private keystore and passwords out of GitHub and chat.
 - Complete Play Console declarations, review health/financial calculator content, verify privacy disclosure, store listing, screenshots and any testing requirement. Never use the debug key for production.
 - App content uses a snapshot from each build; future website changes are included by rebuilding, not fetched silently.
+
+## Emulator testing (no Android phone required)
+The build workflow also runs Android instrumentation on API 30 and API 36 standard Ubuntu runners. ADB enables airplane mode and disables Wi-Fi and cellular data before the tests. The test launches the installed app and exercises all 34 screens in its real WebView, checks salary output, native clipboard/navigation, outgoing share and document-export Android intents (intercepted without sharing or saving outside the test), and verifies persistent favorites, saved results and theme. Reports, device logs and available screenshots are uploaded as separate workflow artifacts. The emulator matrix is not proof of compatibility with every Android device or WebView version.
