@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'uk.habari.calculator'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'uk.habari.calculator'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/habariAssets'))
+    buildTypes {
+        release { minifyEnabled false }
+    }
+}
+
+tasks.register('bundleWebsite', Exec) {
+    workingDir rootProject.projectDir
+    commandLine (System.getProperty('os.name').toLowerCase().contains('windows') ? 'python' : 'python3'),
+        'bundle_website.py', layout.buildDirectory.dir('generated/habariAssets').get().asFile.absolutePath
+    inputs.files(fileTree(rootProject.projectDir.parentFile) {
+        include '*.html', '*.js', '*.css', '*.png', '*.ico', '*.svg'
+    }, rootProject.file('bundle_website.py'))
+    outputs.dir(layout.buildDirectory.dir('generated/habariAssets'))
+}
+tasks.named('preBuild').configure { dependsOn 'bundleWebsite' }
