@@ -13,7 +13,7 @@ set +e
 gradle --no-daemon -p android :app:connectedDebugAndroidTest 2>&1 | tee emulator-results/gradle-test.log
 status=${PIPESTATUS[0]}
 set -e
-adb logcat -d -s HABARI_TEST:I AndroidRuntime:E > emulator-results/device-log.txt || true
+adb logcat -d -s HABARI_TEST:I HABARI_WEB:W AndroidRuntime:E > emulator-results/device-log.txt || true
 for name in emulator-home emulator-salary emulator-favorites; do
   if adb exec-out run-as uk.habari.calculator cat "files/$name.png" > "emulator-results/$name.png"; then
     if ! test -s "emulator-results/$name.png"; then rm -f "emulator-results/$name.png"; fi

@@ -24,7 +24,8 @@ with sync_playwright() as p:
             r.fulfill(status=200,content_type=mimetypes.guess_type(f)[0] or "application/octet-stream",body=f.read_bytes())
         else:r.fulfill(status=404,body="")
     context.route("**/*",route)
-    context.add_init_script("""window.HabariAndroid={
+    context.add_init_script("""delete Element.prototype.replaceChildren; // Exercise Android 11 compatibility fallback.
+    window.HabariAndroid={
         copy:text=>window.lastCopied=text,
         share:text=>window.lastShared=text,
         saveImage:data=>window.lastImage=data

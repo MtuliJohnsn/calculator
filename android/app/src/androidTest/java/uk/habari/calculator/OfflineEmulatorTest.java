@@ -94,7 +94,7 @@ public class OfflineEmulatorTest {
         String path=JSONObject.quote("/"+href);
         // Load only links present in the packaged directory.
         js("location.href="+JSONObject.quote(href));
-        waitJs("location.pathname==="+path+" && document.readyState==='complete' && !!document.querySelector('.page-favorite')",href);
+        waitJs("location.pathname==="+path+" && document.readyState==='complete' && !!document.querySelector('.page-favorite') && !!document.querySelector('.result-actions')",href);
     }
 
     private void clickByText(String text) throws Exception {
