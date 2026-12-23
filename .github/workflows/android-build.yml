@@ -23,6 +23,8 @@ jobs:
           gradle-version: '8.13'
       - name: Test calculator engine
         run: node --test tests/calculators.test.cjs
+      - name: Set up Android command-line tools
+        uses: android-actions/setup-android@v3
       - name: Install SDK
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - name: Build APK and unsigned app bundle
@@ -30,7 +32,7 @@ jobs:
         run: gradle --no-daemon :app:assembleDebug :app:bundleRelease :app:lintDebug
       - name: Verify APK and bundle
         run: |
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify android/app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify android/app/build/outputs/apk/debug/app-debug.apk
           unzip -t android/app/build/outputs/bundle/release/app-release.aab
       - uses: actions/upload-artifact@v4
         with:
