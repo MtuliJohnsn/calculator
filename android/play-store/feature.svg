@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#122E2B"/><stop offset="1" stop-color="#144B43"/></linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#DBEAFE"/><stop offset="1" stop-color="#B8DBF9"/></linearGradient>
+  </defs>
+  <rect width="1024" height="500" fill="url(#bg)"/>
+  <circle cx="940" cy="251" r="245" fill="none" stroke="#6CAD9C" opacity=".22" stroke-width="2"/>
+  <circle cx="940" cy="251" r="190" fill="none" stroke="#6CAD9C" opacity=".16" stroke-width="2"/>
+  <path d="M0 430 Q240 385 470 500H0Z" fill="#193B35"/>
+  <g font-family="DejaVu Sans, sans-serif">
+    <text x="68" y="103" font-size="19" font-weight="700" letter-spacing="4" fill="#A8DED0">HABARI</text>
+    <text x="64" y="179" font-size="62" font-weight="700" fill="#FFFFFF">Calculators</text>
+    <text x="68" y="245" font-size="30" fill="#EDF8F4">34 tools, one place.</text>
+    <text x="70" y="292" font-size="22" fill="#B9DCCC">Money · Business · Everyday</text>
+    <path d="M70 343 H488" stroke="#6CAD9C" opacity=".5"/>
+    <text x="70" y="383" font-size="23" font-weight="600" fill="#FFFFFF">Works offline</text>
+    <g transform="translate(600 79) rotate(-7 145 170)">
+      <rect x="12" y="11" width="294" height="335" rx="30" fill="#092B27" opacity=".55"/>
+      <rect width="294" height="335" rx="30" fill="url(#card)"/>
+      <g font-size="23" font-weight="700" fill="#153D65">
+        <rect x="22" y="24" width="250" height="84" rx="16" fill="#FFFFFF"/>
+        <circle cx="66" cy="66" r="25" fill="#DBEAFE"/><text x="66" y="74" text-anchor="middle">$</text>
+        <text x="107" y="73">Money</text>
+        <rect x="22" y="125" width="250" height="84" rx="16" fill="#FFFFFF"/>
+        <circle cx="66" cy="167" r="25" fill="#DBEAFE"/><text x="66" y="175" text-anchor="middle">%</text>
+        <text x="107" y="174">Business</text>
+        <rect x="22" y="226" width="250" height="84" rx="16" fill="#FFFFFF"/>
+        <circle cx="66" cy="268" r="25" fill="#DBEAFE"/><text x="66" y="276" text-anchor="middle">+</text>
+        <text x="107" y="275">Everyday</text>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -21,3 +21,6 @@ The GitHub Actions Android build workflow on the dedicated branch runs the same 
 
 ## Emulator testing (no Android phone required)
 The build workflow also runs Android instrumentation on API 30 and API 36 standard Ubuntu runners. ADB enables airplane mode and disables Wi-Fi and cellular data before the tests. The test launches the installed app and exercises all 34 screens in its real WebView, checks salary output, native clipboard/navigation, outgoing share and document-export Android intents (intercepted without sharing or saving outside the test), and verifies persistent favorites, saved results and theme. Reports, device logs and available screenshots are uploaded as separate workflow artifacts. The emulator matrix is not proof of compatibility with every Android device or WebView version.
+
+## Google Play submission preparation
+See [play-store/README.md](play-store/README.md) for the store listing, app-specific privacy policy, disclosures and local signing instructions. CI creates a submission ZIP after all build, browser and Android emulator tests pass. No production signing key, paid service or upload to Google Play is configured.

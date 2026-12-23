@@ -100,7 +100,54 @@ jobs:
           name: HABARI-emulator-API-${{ matrix.api }}
           path: |
             emulator-results/
-            android/app/build/reports/androidTests/connected/
-            android/app/build/outputs/androidTest-results/connected/
           if-no-files-found: warn
+          retention-days: 30
+  play-package:
+    name: Prepare Play submission package
+    needs: [build, browser-smoke, emulator]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: HABARI-Android-builds
+          path: incoming/build
+      - uses: actions/download-artifact@v4
+        with:
+          name: HABARI-emulator-API-36
+          path: incoming/emulator
+      - run: python -m pip install pillow==11.3.0 cairosvg==2.7.1
+      - run: python android/play-store/prepare_store.py incoming/build incoming/emulator play-package
+      - name: Validate bundle and local upload-signing process without a production key
+        run: |
+          curl -fsSL --retry 3 https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar -o /tmp/bundletool.jar
+          java -jar /tmp/bundletool.jar validate --bundle=play-package/app-release-unsigned.aab
+          java -jar /tmp/bundletool.jar dump manifest --bundle=play-package/app-release-unsigned.aab > /tmp/habari-manifest.xml
+          grep -F 'package="uk.habari.calculator"' /tmp/habari-manifest.xml
+          grep -F 'android:targetSdkVersion="36"' /tmp/habari-manifest.xml
+          grep -F 'android:minSdkVersion="24"' /tmp/habari-manifest.xml
+          if grep -F 'android.permission.INTERNET' /tmp/habari-manifest.xml; then exit 1; fi
+          echo "Bundletool validation, application ID, API 36 target, API 24 minimum, no Internet permission: PASS" >> play-package/validation.txt
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          pass="$(openssl rand -hex 20)"
+          keytool -genkeypair -noprompt -keystore "$work/test.p12" -storetype PKCS12 -alias disposable-test -keyalg RSA -keysize 2048 -validity 2 -dname "CN=CI TEST ONLY" -storepass "$pass" -keypass "$pass" >/dev/null 2>&1
+          jarsigner -keystore "$work/test.p12" -storetype PKCS12 -storepass "$pass" -keypass "$pass" -sigalg SHA256withRSA -digestalg SHA-256 -signedjar "$work/test-signed.aab" play-package/app-release-unsigned.aab disposable-test
+          jarsigner -verify "$work/test-signed.aab" | tee "$work/signature.txt"
+          grep -F 'jar verified.' "$work/signature.txt"
+          java -jar /tmp/bundletool.jar validate --bundle="$work/test-signed.aab"
+          echo "Disposable CI upload-signature smoke test: PASS (key and signed test bundle deleted; owner signing required)" >> play-package/validation.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HABARI-Play-submission-package
+          path: play-package/
+          if-no-files-found: error
           retention-days: 30

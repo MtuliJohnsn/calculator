@@ -152,10 +152,17 @@ public class OfflineEmulatorTest {
                 android.util.Log.i("HABARI_TEST","PASS calculator "+href);
             }
 
+            openCalculator("fuel-cost-calculator.html");
+            clickByText("Calculate");
+            js("document.querySelector('#result').scrollIntoView({block:'center'})");
+            SystemClock.sleep(350);
+            screenshot("emulator-fuel.png");
             openCalculator("salary-calculator.html");
             js("document.getElementById('rate').value='25';document.getElementById('hours').value='40';document.getElementById('weeks').value='52'");
             clickByText("Calculate");
             waitJs("!document.querySelector('#result').hidden && document.querySelector('[data-key=annual]').textContent.includes('52,000')","Salary calculation $52,000");
+            js("document.querySelector('#result').scrollIntoView({block:'center'})");
+            SystemClock.sleep(350);
             screenshot("emulator-salary.png");
             clickByText("Copy results");
             AtomicReference<String> clipboard=new AtomicReference<>();
@@ -201,6 +208,7 @@ public class OfflineEmulatorTest {
             waitJs("Array.from(document.querySelectorAll('.tool-card')).filter(x=>x.getClientRects().length).length>0 && Array.from(document.querySelectorAll('.tool-card')).filter(x=>x.getClientRects().length).length<34","Search narrows directory");
             js("document.querySelector('.theme-toggle').click()");
             String theme=(String)js("document.documentElement.dataset.theme");
+            screenshot("emulator-theme.png");
             assertTrue("dark".equals(theme)||"light".equals(theme));
             nativeButton("Favorites");
             waitJs("location.pathname==='/favorites.html' && document.querySelectorAll('#favorite-list a').length===1","Favorite before relaunch");

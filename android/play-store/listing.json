@@ -1,0 +1,13 @@
+{
+  "appName": "HABARI Calculators",
+  "shortDescription": "34 offline calculators for money, business and everyday decisions.",
+  "fullDescription": "HABARI Calculators brings 34 practical tools together for everyday calculations, personal budgeting and small-business planning.\n\nMoney tools: estimate mortgage and loan payments, hourly salary, paycheck, savings goals, compound interest, debt payoff, retirement projections and more.\n\nBusiness tools: explore profit margins, break-even points, freelance rates, payment fees, sales commissions and returns using your own inputs.\n\nEveryday tools: calculate discounts, tips, percentages, fuel and electricity costs, age, grades and unit prices. Currency conversion uses a rate you enter, not live exchange rates. Educational adult BMI and energy-expenditure estimates are also included.\n\nAll calculator computations work offline. Search or browse the categories, save your favorites, and keep calculation results on your device. Choose a light or dark appearance and copy, share or export results when you wish. No account, advertising or analytics is built into the app.\n\nCalculations are estimates for general information, not financial, medical, tax or legal advice. The health estimators are not for diagnosis, treatment or personalized nutrition recommendations. Consult an appropriate qualified professional for individual decisions.",
+  "category": "Tools",
+  "defaultLanguage": "en-US",
+  "contactEmail": "support@habari.uk",
+  "website": "https://calculator.habari.uk/",
+  "packageName": "uk.habari.calculator",
+  "versionName": "1.0.0",
+  "versionCode": 1,
+  "releaseNotes": "Initial Android release with 34 offline calculators, search, favorites, saved results, dark mode, sharing and image export."
+}

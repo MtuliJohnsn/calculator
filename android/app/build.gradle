@@ -27,7 +27,7 @@ tasks.register('bundleWebsite', Exec) {
         'bundle_website.py', layout.buildDirectory.dir('generated/habariAssets').get().asFile.absolutePath
     inputs.files(fileTree(rootProject.projectDir.parentFile) {
         include '*.html', '*.js', '*.css', '*.png', '*.ico', '*.svg'
-    }, rootProject.file('bundle_website.py'))
+    }, rootProject.file('bundle_website.py'), rootProject.file('play-store/privacy-policy.html'))
     outputs.dir(layout.buildDirectory.dir('generated/habariAssets'))
 }
 tasks.named('preBuild').configure { dependsOn 'bundleWebsite' }

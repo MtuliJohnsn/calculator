@@ -25,7 +25,10 @@ for source in sorted(ROOT.glob("*.html")):
     html = html.replace("<head>", "<head>\n" + CSP + '\n<script src="android-compat.js" defer></script>', 1).replace("</head>", '<link rel="stylesheet" href="android-app.css">\n<script src="android-app.js" defer></script>\n</head>', 1)
     html = re.sub(r'\s+target="_blank"', '', html)
     if source.name == "privacy.html":
-        html = re.sub(r'<main\b[^>]*>[\s\S]*?</main>', '''<main id="main" class="container"><article class="card guide"><h1>App privacy</h1><p>HABARI Calculators runs offline. The app has no Internet permission, advertising, analytics, account sign-in or tracking SDK.</p><h2>Stored on your device</h2><p>Favorites, preferences, recent calculator links and results you choose to save are stored locally. Clear saved results within the app, or clear all app data in Android Settings.</p><h2>Sharing and exports</h2><p>If you choose to share an estimate or open a website link, Android sends the selected content or opens the link in another app. Those apps have their own privacy terms. Image export saves to a location you select.</p><h2>Contact</h2><p><a href="mailto:support@habari.uk">support@habari.uk</a></p><p><a href="https://calculator.habari.uk/privacy.html">Website privacy policy</a></p></article></main>''', html, count=1)
+        policy = (ROOT/"android/play-store/privacy-policy.html").read_text(encoding="utf-8")
+        main = re.search(r'<main\b[^>]*>[\s\S]*?</main>', policy)
+        assert main, "App privacy policy main element missing"
+        html = re.sub(r'<main\b[^>]*>[\s\S]*?</main>', lambda _:main.group(0), html, count=1)
     (OUT/source.name).write_text(html, encoding="utf-8")
 
 for name in ["style.css","calculators.js","app.js","features.js","favicon.svg","favicon.ico","favicon.png","apple-touch-icon.png","pwa-192.png","pwa-512.png"]:
