@@ -127,6 +127,14 @@ public class OfflineEmulatorTest {
     }
 
     private void screenshot(String name) throws Exception {
+        // DOM readiness alone does not mean the WebView compositor has drawn the new page.
+        CountDownLatch rendered = new CountDownLatch(1);
+        inst.runOnMainSync(() -> web.postVisualStateCallback(SystemClock.uptimeMillis(), new WebView.VisualStateCallback() {
+            @Override public void onComplete(long requestId) { rendered.countDown(); }
+        }));
+        assertTrue("WebView rendered before screenshot", rendered.await(10,TimeUnit.SECONDS));
+        inst.waitForIdleSync();
+        SystemClock.sleep(1800);
         Bitmap bmp=inst.getUiAutomation().takeScreenshot();
         assertNotNull("Emulator screenshot",bmp);
         try(FileOutputStream out=context.openFileOutput(name,Context.MODE_PRIVATE)){
@@ -196,6 +204,8 @@ public class OfflineEmulatorTest {
             js("document.querySelector('.page-favorite').click()");
             nativeButton("Favorites");
             waitJs("location.pathname==='/favorites.html' && document.querySelectorAll('#favorite-list a').length===1","Native Favorites tab");
+            // Android clipboard preview can remain visible for several seconds after copying.
+            SystemClock.sleep(7000);
             screenshot("emulator-favorites.png");
             tapWeb("#favorite-list a");
             waitJs("location.pathname==='/salary-calculator.html' && !!document.querySelector('.page-favorite')","Favorite calculator link");
@@ -208,6 +218,8 @@ public class OfflineEmulatorTest {
             waitJs("Array.from(document.querySelectorAll('.tool-card')).filter(x=>x.getClientRects().length).length>0 && Array.from(document.querySelectorAll('.tool-card')).filter(x=>x.getClientRects().length).length<34","Search narrows directory");
             js("document.querySelector('.theme-toggle').click()");
             String theme=(String)js("document.documentElement.dataset.theme");
+            js("document.querySelector('#tool-search').value='';document.querySelector('#tool-search').dispatchEvent(new Event('input',{bubbles:true}))");
+            waitJs("Array.from(document.querySelectorAll('.tool-card')).filter(x=>x.getClientRects().length).length===34","Search cleared before theme screenshot");
             screenshot("emulator-theme.png");
             assertTrue("dark".equals(theme)||"light".equals(theme));
             nativeButton("Favorites");
