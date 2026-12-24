@@ -37,7 +37,7 @@
 
   const form = document.querySelector('form[data-calculator="currency"]');
   if (!form) return;
-  const from = form.elements.from, to = form.elements.to, rate = form.elements.rate;
+  const from = form.elements.from, to = form.elements.to;
   const submit = form.querySelector('button[type="submit"]'), status = document.getElementById("fx-status");
   const asOf = document.getElementById("fx-as-of");
   let snapshot = null, pending = null, timer;
@@ -47,8 +47,8 @@
   };
   const timestamp = n => new Date(n * 1000).toISOString().replace("T"," ").replace(".000Z"," UTC");
   function clearRate(message) {
-    rate.value = "";
-    rate.dispatchEvent(new Event("input",{bubbles:true}));
+    delete form.dataset.exchangeRate;
+    form.dispatchEvent(new Event("input",{bubbles:true}));
     submit.disabled = true;
     asOf.textContent = "";
     status.textContent = message;
@@ -56,7 +56,7 @@
   function showRate() {
     const data = current();
     if (from.value !== to.value && !data) return false;
-    rate.value = String(crossRate(data,from.value,to.value));
+    form.dataset.exchangeRate = String(crossRate(data,from.value,to.value));
     const stamp = from.value === to.value ? "Same currency — no rate needed" : timestamp(data.time_last_update_unix);
     asOf.textContent = stamp;
     status.textContent = from.value === to.value ? stamp : "Reference rates updated: " + stamp;
@@ -94,7 +94,7 @@
   }, true);
   from.addEventListener("change",refresh);
   to.addEventListener("change",refresh);
-  form.addEventListener("reset",() => setTimeout(refresh,0));
+  form.addEventListener("reset",() => { delete form.dataset.exchangeRate; setTimeout(refresh,0); });
   document.getElementById("fx-retry").addEventListener("click",refresh);
   document.getElementById("fx-swap").addEventListener("click",() => {
     [from.value,to.value] = [to.value,from.value];

@@ -199,26 +199,25 @@ test('payoff planner budget, strategy, and zero interest',()=>{
 const fx = require('../currency-rates.js');
 const fixtureRates = {USD:1,EUR:.9,GBP:.8,CAD:1.4,AUD:1.5,INR:83,KES:130,TZS:2500,NGN:1500,ZAR:18,JPY:150,CHF:.88,CNY:7.2,AED:3.67,MXN:20,BRL:5.5};
 const fixture = now => ({result:"success",base_code:"USD",rates:fixtureRates,time_last_update_unix:Math.floor(now/1000)-3600,time_next_update_unix:Math.floor(now/1000)+82800});
-test('all 256 currency pairs, reciprocal rates and optional fees',()=>{
+test('all 256 currency pairs and reciprocal rates without fees',()=>{
   const data=fx.validate(fixture(Date.now()));
   for(const from of fx.CODES) for(const to of fx.CODES){
     const rate=fx.crossRate(data,from,to);
     close(rate,fixtureRates[to]/fixtureRates[from],1e-9);
     close(rate*fx.crossRate(data,to,from),1,1e-12);
-    const v={amount:100,from,to,rate,fee:2};
+    const v={amount:100,from,to,rate};
     const fmt=new Intl.NumberFormat('en-US',{style:'currency',currency:to});
     const result=c.currency(v);
-    assert.equal(result.gross,fmt.format(100*rate));
-    assert.equal(result.converted,fmt.format(100*rate-100*rate*.02));
-    assert.equal(result.feeAmount,fmt.format(100*rate*.02));
+    assert.equal(result.converted,fmt.format(100*rate));
+    assert.equal(result.feeAmount,undefined);
   }
   assert.equal(fx.crossRate(data,'USD','TZS'),2500);
   assert.equal(fx.crossRate(data,'TZS','USD'),.0004);
   assert.equal(fx.crossRate(data,'EUR','KES'),130/.9);
-  assert.equal(c.currency({amount:100,from:'USD',to:'EUR',rate:.9,fee:2}).converted,'€88.20');
-  assert.equal(c.currency({amount:0,from:'USD',to:'USD',rate:1,fee:100}).converted,'$0.00');
-  assert.throws(()=>c.currency({amount:100,from:'USD',to:'USD',rate:.9,fee:0}));
-  assert.throws(()=>c.currency({amount:100,from:'USD',to:'EUR',rate:0,fee:0}));
+  assert.equal(c.currency({amount:100,from:'USD',to:'EUR',rate:.9}).converted,'€90.00');
+  assert.equal(c.currency({amount:0,from:'USD',to:'USD',rate:1}).converted,'$0.00');
+  assert.throws(()=>c.currency({amount:100,from:'USD',to:'USD',rate:.9}));
+  assert.throws(()=>c.currency({amount:100,from:'USD',to:'EUR',rate:0}));
 });
 test('rejects malformed, missing, expired and non-USD rate tables',()=>{
   const now=Date.now(), valid=fixture(now);

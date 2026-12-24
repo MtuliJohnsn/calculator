@@ -185,18 +185,21 @@ try:
         page.locator('#result').wait_for(state='visible')
         assert page.locator('[data-key="converted"]').inner_text()=='€90.00'
         assert 'UTC' in page.locator('#fx-as-of').inner_text()
+        assert page.locator('form input').count()==1
+        assert page.locator('form select').count()==2
+        assert page.locator('#rate, #fee, [data-key="feeAmount"]').count()==0
         page.locator('#to').select_option('TZS')
-        assert float(page.locator('#rate').input_value())==2500
+        assert float(page.locator('form').get_attribute('data-exchange-rate'))==2500
         page.locator('#fx-swap').click()
-        assert float(page.locator('#rate').input_value())==.0004
+        assert float(page.locator('form').get_attribute('data-exchange-rate'))==.0004
         assert page.locator('[data-key="converted"]').inner_text()=='$0.04'
         page.locator('#to').select_option('KES')
-        assert float(page.locator('#rate').input_value())==130/2500
+        assert float(page.locator('form').get_attribute('data-exchange-rate'))==130/2500
         page.locator('#to').select_option('TZS')
-        assert float(page.locator('#rate').input_value())==1
-        page.locator('#fee').fill('2')
+        assert float(page.locator('form').get_attribute('data-exchange-rate'))==1
+        page.locator('#amount').fill('200')
         page.locator('form button[type=submit]').click()
-        assert '98.00' in page.locator('[data-key="converted"]').inner_text()
+        assert '200.00' in page.locator('[data-key="converted"]').inner_text()
         # A fresh context with rejected API calls must not display example rates.
         failure=browser.new_page()
         failure.route(fx_url,lambda route:route.abort())
@@ -212,7 +215,7 @@ try:
         failure.route(fx_url,mock_rates)
         failure.locator('#fx-retry').click()
         failure.locator('#result').wait_for(state='visible')
-        assert float(failure.locator('#rate').input_value())==2500
+        assert float(failure.locator('form').get_attribute('data-exchange-rate'))==2500
         failure.close()
         page.goto(base+'gpa-calculator.html')
         assert page.locator('[data-key="gpa"]').inner_text()=='3.57'

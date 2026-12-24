@@ -78,9 +78,8 @@
       const codes=["USD","EUR","GBP","CAD","AUD","INR","KES","TZS","NGN","ZAR","JPY","CHF","CNY","AED","MXN","BRL"];
       if(!codes.includes(v.from)||!codes.includes(v.to)) throw new Error("Select valid currencies.");
       if(v.from===v.to && rate!==1) throw new Error("Use a rate of 1 for the same currency.");
-      const fee=percent(v.fee,"Exchange fee"), formatter=new Intl.NumberFormat("en-US",{style:"currency",currency:v.to});
-      const gross=amount*rate, feeAmount=gross*fee;
-      return {converted:formatter.format(gross-feeAmount),gross:formatter.format(gross),feeAmount:formatter.format(feeAmount),rate:"1 "+v.from+" = "+rate.toPrecision(12).replace(/(?:\.0+|(\.\d*?[1-9])0+)$/,"$1")+" "+v.to};
+      const formatter=new Intl.NumberFormat("en-US",{style:"currency",currency:v.to});
+      return {converted:formatter.format(amount*rate),rate:"1 "+v.from+" = "+rate.toPrecision(12).replace(/(?:\.0+|(\.\d*?[1-9])0+)$/,"$1")+" "+v.to};
     },
     gpa(v) {
       let credits=0, points=0;
