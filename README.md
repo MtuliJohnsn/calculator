@@ -25,7 +25,7 @@ The intended domain, as specified by the existing robots.txt, is
 existing HTML paths; validate any host-specific URL redirects before publishing.
 Both discount calculator URL extensions work, with the .html version canonical.
 Contact uses the existing public email address without claiming an unimplemented form
-submission. Intrusive homepage ad loaders are removed; publisher verification remains. The installable app caches public site files, while favorite/recent links and explicitly saved calculation results stay on the device. Currency denomination does not change input amounts; the currency converter uses a user-entered rate.
+submission. Intrusive homepage ad loaders are removed; publisher verification remains. The installable app caches public site files, while favorite/recent links and explicitly saved calculation results stay on the device. Currency denomination does not change input amounts; the currency converter retrieves daily public reference rates from ExchangeRate-API without a key, caches them in browser storage until expiry, and never sends entered amounts or currency selections.
 
 Financial outputs are illustrative, not individualized advice. BMI is an adult
 screening calculation, not a diagnosis. Each calculator states its assumptions.

@@ -82,6 +82,7 @@
     const calculate = () => {
       clear();
       if (!form.checkValidity()) return;
+      if (form.dataset.calculator === "currency" && !form.elements.rate.value) return;
       try {
         const values = {};
         form.querySelectorAll("input[name], select[name]").forEach(input => {
