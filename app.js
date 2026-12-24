@@ -82,11 +82,13 @@
     const calculate = () => {
       clear();
       if (!form.checkValidity()) return;
+      if (form.dataset.calculator === "currency" && !form.dataset.exchangeRate) return;
       try {
         const values = {};
         form.querySelectorAll("input[name], select[name]").forEach(input => {
           values[input.name] = input.type === "number" ? (!input.required && input.value === "" ? null : input.valueAsNumber) : input.value;
         });
+        if (form.dataset.calculator === "currency") values.rate = Number(form.dataset.exchangeRate);
         const computed = HabariCalculators[form.dataset.calculator](values);
         const rows = [...result.querySelectorAll("[data-key]")];
         const formatted = rows.map(row => format(computed[row.dataset.key],row.dataset.format));

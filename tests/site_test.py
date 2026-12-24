@@ -9,7 +9,7 @@ BASE='https://calculator.habari.uk/'
 class Page(HTMLParser):
     def __init__(self,p):
         super().__init__()
-        self.links=[]; self.ids=[]; self.labels=[]; self.inputs=[]; self.forms=[]; self.title=0; self.h1=0; self.canonical=[]; self.descriptions=[]; self.cards=[]; self.og=[]; self.icons=[]; self.adsense=[]; self.scripts=[]
+        self.links=[]; self.ids=[]; self.labels=[]; self.inputs=[]; self.forms=[]; self.title=0; self.h1=0; self.canonical=[]; self.descriptions=[]; self.cards=[]; self.og=[]; self.icons=[]; self.adsense=[]; self.scripts=[]; self.inline_scripts=[]; self._inline_script=None
         self.feed(p.read_text())
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
@@ -26,10 +26,18 @@ class Page(HTMLParser):
         if tag=='link' and a.get('rel') in ('icon','apple-touch-icon'):
             self.icons.append((a.get('rel'),a.get('href'),a.get('type'),a.get('sizes')))
         if tag=='meta' and a.get('name')=='google-adsense-account':self.adsense.append(a.get('content'))
-        if tag=='script' and a.get('src'):self.scripts.append(a['src'])
+        if tag=='script':
+            if a.get('src'):self.scripts.append(a['src'])
+            else:self._inline_script=[]
         if tag=='meta' and a.get('name')=='description':self.descriptions.append(a['content'])
         if tag=='meta' and a.get('property')=='og:url':self.og.append(a['content'])
         if tag=='a' and 'tool-card' in a.get('class','').split():self.cards.append(a['href'])
+    def handle_data(self,data):
+        if self._inline_script is not None:self._inline_script.append(data)
+    def handle_endtag(self,tag):
+        if tag=='script' and self._inline_script is not None:
+            self.inline_scripts.append(''.join(self._inline_script).strip())
+            self._inline_script=None
 PAGES={p.name:Page(p) for p in sorted(ROOT.glob('*.htm*'))}
 class SiteTest(unittest.TestCase):
     def test_all_internal_links_and_anchors_resolve(self):
@@ -118,11 +126,19 @@ class SiteTest(unittest.TestCase):
             if p.forms:
                 self.assertIn('class="result-placeholder"',html,name)
                 self.assertIn('class="card calculator-input"',html,name)
-    def test_no_intrusive_ads_and_verification_preserved(self):
+    def test_authorized_monetag_placement_and_verification_preserved(self):
+        # Preserve the explicitly approved homepage placement, not arbitrary inline loaders.
+        loader = "(function(s){s.dataset.zone='12549691',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))"
         html=(ROOT/'index.html').read_text()
-        self.assertNotIn('nap5k.com',html)
-        self.assertNotIn('quge5.com',html)
         self.assertIn('name="monetag" content="f589f245eb7067eec27dc30be81d38bb"',html)
+        for name,page in PAGES.items():
+            self.assertEqual(page.inline_scripts,[loader] if name=='index.html' else [],name)
+            self.assertFalse(any(urlsplit(src).scheme or urlsplit(src).netloc for src in page.scripts),name)
+            self.assertNotIn('quge5.com',(ROOT/name).read_text(),name)
+        privacy=(ROOT/'privacy.html').read_text()
+        for url in ['https://monetag.com/privacy/','https://monetag.com/cookies-policy/','https://monetag.com/opt-out/']:
+            self.assertIn(url,privacy)
+        self.assertIn('Monetag advertising',privacy)
     def test_pwa_assets_and_guides(self):
         import json
         manifest=json.loads((ROOT/'manifest.webmanifest').read_text())

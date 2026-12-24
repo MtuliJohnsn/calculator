@@ -2,6 +2,8 @@
 Set CHROMIUM_PATH to use an already installed Chromium binary.
 """
 import os
+import time
+import json
 from pathlib import Path
 from threading import Thread
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -23,6 +25,12 @@ try:
         page.on('pageerror',lambda error:errors.append(str(error)))
         # The calculator suite tests local functionality, not third-party advertising.
         page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(base) else route.abort())
+        fx_url='https://open.er-api.com/v6/latest/USD'
+        fx_rates={'USD':1,'EUR':.9,'GBP':.8,'CAD':1.4,'AUD':1.5,'INR':83,'KES':130,'TZS':2500,'NGN':1500,'ZAR':18,'JPY':150,'CHF':.88,'CNY':7.2,'AED':3.67,'MXN':20,'BRL':5.5}
+        def mock_rates(route):
+            now=int(time.time())
+            route.fulfill(status=200,content_type='application/json',headers={'Access-Control-Allow-Origin':'*'},body=json.dumps({'result':'success','base_code':'USD','rates':fx_rates,'time_last_update_unix':now-3600,'time_next_update_unix':now+82800}))
+        page.route(fx_url,mock_rates)
         page.goto(base)
         for asset in ['favicon.svg','favicon.png','favicon.ico','apple-touch-icon.png']:
             response=page.request.get(base+asset)
@@ -81,6 +89,7 @@ try:
             page.screenshot(path=str(Path(os.environ['SCREENSHOT_DIR'])/'home.png'),full_page=True)
         for path in paths+['discount-calculator.htm']:
             assert page.goto(base+path).status==200,path
+            page.locator('#result').wait_for(state='visible')
             assert page.locator('#result').is_visible(),path
             assert '—' not in page.locator('#result').inner_text(),path
             assert page.locator('.copy-result').is_visible(),path
@@ -173,7 +182,41 @@ try:
         page.goto(base+'paycheck-calculator.html')
         assert page.locator('[data-key="net"]').inner_text()=='$1,470.00'
         page.goto(base+'currency-converter.html')
+        page.locator('#result').wait_for(state='visible')
         assert page.locator('[data-key="converted"]').inner_text()=='€90.00'
+        assert 'UTC' in page.locator('#fx-as-of').inner_text()
+        assert page.locator('form input').count()==1
+        assert page.locator('form select').count()==2
+        assert page.locator('#rate, #fee, [data-key="feeAmount"]').count()==0
+        page.locator('#to').select_option('TZS')
+        assert float(page.locator('form').get_attribute('data-exchange-rate'))==2500
+        page.locator('#fx-swap').click()
+        assert float(page.locator('form').get_attribute('data-exchange-rate'))==.0004
+        assert page.locator('[data-key="converted"]').inner_text()=='$0.04'
+        page.locator('#to').select_option('KES')
+        assert float(page.locator('form').get_attribute('data-exchange-rate'))==130/2500
+        page.locator('#to').select_option('TZS')
+        assert float(page.locator('form').get_attribute('data-exchange-rate'))==1
+        page.locator('#amount').fill('200')
+        page.locator('form button[type=submit]').click()
+        assert '200.00' in page.locator('[data-key="converted"]').inner_text()
+        # A fresh context with rejected API calls must not display example rates.
+        failure=browser.new_page()
+        failure.route(fx_url,lambda route:route.abort())
+        failure.goto(base+'currency-converter.html')
+        failure.get_by_text('Current exchange rates are unavailable.',exact=False).wait_for()
+        assert not failure.locator('#result').is_visible()
+        assert failure.locator('form button[type=submit]').is_disabled()
+        failure.locator('#to').select_option('USD')
+        assert failure.locator('[data-key="converted"]').inner_text()=='$100.00'
+        failure.locator('#to').select_option('TZS')
+        failure.get_by_text('Current exchange rates are unavailable.',exact=False).wait_for()
+        failure.unroute(fx_url)
+        failure.route(fx_url,mock_rates)
+        failure.locator('#fx-retry').click()
+        failure.locator('#result').wait_for(state='visible')
+        assert float(failure.locator('form').get_attribute('data-exchange-rate'))==2500
+        failure.close()
         page.goto(base+'gpa-calculator.html')
         assert page.locator('[data-key="gpa"]').inner_text()=='3.57'
         page.goto(base+'tdee-calorie-calculator.html')

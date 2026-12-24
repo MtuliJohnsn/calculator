@@ -196,10 +196,48 @@ test('payoff planner budget, strategy, and zero interest',()=>{
   const multiple={budget:300,balance1:3000,apr1:20,min1:80,balance2:500,apr2:4,min2:30,balance3:0,apr3:0,min3:0};
   assert.ok(c.debtPlan({...multiple,strategy:'avalanche'}).interest<=c.debtPlan({...multiple,strategy:'snowball'}).interest);
 });
-test('manual currency rate and fees',()=>{
-  const v={amount:100,from:'USD',to:'EUR',rate:.9,fee:2};
-  assert.equal(c.currency(v).converted,'€88.20');assert.equal(c.currency(v).feeAmount,'€1.80');
-  assert.throws(()=>c.currency({...v,rate:0}));assert.throws(()=>c.currency({...v,to:'USD'}));
+const fx = require('../currency-rates.js');
+const fixtureRates = {USD:1,EUR:.9,GBP:.8,CAD:1.4,AUD:1.5,INR:83,KES:130,TZS:2500,NGN:1500,ZAR:18,JPY:150,CHF:.88,CNY:7.2,AED:3.67,MXN:20,BRL:5.5};
+const fixture = now => ({result:"success",base_code:"USD",rates:fixtureRates,time_last_update_unix:Math.floor(now/1000)-3600,time_next_update_unix:Math.floor(now/1000)+82800});
+test('all 256 currency pairs and reciprocal rates without fees',()=>{
+  const data=fx.validate(fixture(Date.now()));
+  for(const from of fx.CODES) for(const to of fx.CODES){
+    const rate=fx.crossRate(data,from,to);
+    close(rate,fixtureRates[to]/fixtureRates[from],1e-9);
+    close(rate*fx.crossRate(data,to,from),1,1e-12);
+    const v={amount:100,from,to,rate};
+    const fmt=new Intl.NumberFormat('en-US',{style:'currency',currency:to});
+    const result=c.currency(v);
+    assert.equal(result.converted,fmt.format(100*rate));
+    assert.equal(result.feeAmount,undefined);
+  }
+  assert.equal(fx.crossRate(data,'USD','TZS'),2500);
+  assert.equal(fx.crossRate(data,'TZS','USD'),.0004);
+  assert.equal(fx.crossRate(data,'EUR','KES'),130/.9);
+  assert.equal(c.currency({amount:100,from:'USD',to:'EUR',rate:.9}).converted,'€90.00');
+  assert.equal(c.currency({amount:0,from:'USD',to:'USD',rate:1}).converted,'$0.00');
+  assert.throws(()=>c.currency({amount:100,from:'USD',to:'USD',rate:.9}));
+  assert.throws(()=>c.currency({amount:100,from:'USD',to:'EUR',rate:0}));
+});
+test('rejects malformed, missing, expired and non-USD rate tables',()=>{
+  const now=Date.now(), valid=fixture(now);
+  for(const data of [null,{...valid,result:'error'},{...valid,base_code:'EUR'},{...valid,rates:{...valid.rates,TZS:0}},{...valid,rates:{...valid.rates,KES:'130'}},{...valid,rates:{USD:1}},{...valid,time_next_update_unix:Math.floor(now/1000)-1},{...valid,time_last_update_unix:Math.floor(now/1000)+3600}]){
+    assert.throws(()=>fx.validate(data,now));
+  }
+  assert.throws(()=>fx.crossRate(null,'USD','KES'));
+  assert.throws(()=>fx.crossRate(valid,'XYZ','USD'));
+  assert.equal(fx.crossRate(null,'TZS','TZS'),1);
+});
+test('fetch only the public USD table; HTTP and API errors are rejected',async()=>{
+  const data=fixture(Date.now());
+  assert.deepEqual(await fx.fetchRates(async(url,options)=>{
+    assert.equal(url,'https://open.er-api.com/v6/latest/USD');
+    assert.equal(options.credentials,'omit');
+    return {ok:true,json:async()=>data};
+  }),fx.validate(data));
+  await assert.rejects(fx.fetchRates(async()=>({ok:false,status:429})));
+  await assert.rejects(fx.fetchRates(async()=>({ok:true,json:async()=>({result:'error'})})));
+  await assert.rejects(fx.fetchRates(async()=>{throw new Error('offline')}));
 });
 test('credit weighted GPA and empty course validation',()=>{
   const v={credits1:3,grade1:'4',credits2:3,grade2:'3.7',credits3:3,grade3:'3',credits4:0,grade4:'4',credits5:0,grade5:'4',credits6:0,grade6:'4'};
