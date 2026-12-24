@@ -197,11 +197,14 @@ test('payoff planner budget, strategy, and zero interest',()=>{
   assert.ok(c.debtPlan({...multiple,strategy:'avalanche'}).interest<=c.debtPlan({...multiple,strategy:'snowball'}).interest);
 });
 const fx = require('../currency-rates.js');
-const fixtureRates = {USD:1,EUR:.9,GBP:.8,CAD:1.4,AUD:1.5,INR:83,KES:130,TZS:2500,NGN:1500,ZAR:18,JPY:150,CHF:.88,CNY:7.2,AED:3.67,MXN:20,BRL:5.5};
+const providerCodes = "AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLF CLP CNH CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP FOK GBP GEL GGP GHS GIP GMD GNF GTQ GYD HKD HNL HRK HTG HUF IDR ILS IMP INR IQD IRR ISK JEP JMD JOD JPY KES KGS KHR KID KMF KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SLL SOS SRD SSP STN SYP SZL THB TJS TMT TND TOP TRY TTD TVD TWD TZS UAH UGX USD UYU UZS VES VND VUV WST XAF XCD XCG XDR XOF XPF YER ZAR ZMW ZWG ZWL".split(" ");
+// Synthetic rates for the provider code coverage; not live quotes.
+const fixtureRates = {...Object.fromEntries(providerCodes.map((code,i)=>[code,(i+1)/10])),USD:1,EUR:.9,GBP:.8,CAD:1.4,AUD:1.5,INR:83,KES:130,TZS:2500,NGN:1500,ZAR:18,JPY:150,CHF:.88,CNY:7.2,AED:3.67,MXN:20,BRL:5.5,IRR:2000000,KWD:.3};
 const fixture = now => ({result:"success",base_code:"USD",rates:fixtureRates,time_last_update_unix:Math.floor(now/1000)-3600,time_next_update_unix:Math.floor(now/1000)+82800});
-test('all 256 currency pairs and reciprocal rates without fees',()=>{
+test('all provider currency pairs and reciprocal rates without fees',()=>{
   const data=fx.validate(fixture(Date.now()));
-  for(const from of fx.CODES) for(const to of fx.CODES){
+  assert.deepEqual(fx.availableCodes(data),providerCodes);
+  for(const from of providerCodes) for(const to of providerCodes){
     const rate=fx.crossRate(data,from,to);
     close(rate,fixtureRates[to]/fixtureRates[from],1e-9);
     close(rate*fx.crossRate(data,to,from),1,1e-12);
@@ -214,6 +217,10 @@ test('all 256 currency pairs and reciprocal rates without fees',()=>{
   assert.equal(fx.crossRate(data,'USD','TZS'),2500);
   assert.equal(fx.crossRate(data,'TZS','USD'),.0004);
   assert.equal(fx.crossRate(data,'EUR','KES'),130/.9);
+  assert.equal(fx.crossRate(data,'KWD','IRR'),2000000/.3);
+  assert.equal(fx.crossRate(data,'IRR','KWD'),.3/2000000);
+  assert.equal(fx.currencyName('FOK'),'Faroese Króna');
+  assert.notEqual(fx.currencyName('UGX'),'UGX');
   assert.equal(c.currency({amount:100,from:'USD',to:'EUR',rate:.9}).converted,'€90.00');
   assert.equal(c.currency({amount:0,from:'USD',to:'USD',rate:1}).converted,'$0.00');
   assert.throws(()=>c.currency({amount:100,from:'USD',to:'USD',rate:.9}));
@@ -224,6 +231,10 @@ test('rejects malformed, missing, expired and non-USD rate tables',()=>{
   for(const data of [null,{...valid,result:'error'},{...valid,base_code:'EUR'},{...valid,rates:{...valid.rates,TZS:0}},{...valid,rates:{...valid.rates,KES:'130'}},{...valid,rates:{USD:1}},{...valid,time_next_update_unix:Math.floor(now/1000)-1},{...valid,time_last_update_unix:Math.floor(now/1000)+3600}]){
     assert.throws(()=>fx.validate(data,now));
   }
+  const added=fx.validate({...valid,rates:{...valid.rates,ZZZ:2,YYY:0,invalid:2}},now);
+  assert.ok(fx.availableCodes(added).includes('ZZZ'));
+  assert.ok(!fx.availableCodes(added).includes('YYY'));
+  assert.ok(!fx.availableCodes(added).includes('invalid'));
   assert.throws(()=>fx.crossRate(null,'USD','KES'));
   assert.throws(()=>fx.crossRate(valid,'XYZ','USD'));
   assert.equal(fx.crossRate(null,'TZS','TZS'),1);
@@ -247,4 +258,78 @@ test('credit weighted GPA and empty course validation',()=>{
 test('metric fuel and driver profitability',()=>{
   const r=c.fuel({units:'metric',dist:100,mpg:8,price:1.5,earnings:100,otherCosts:8,workHours:4});
   close(r.gallons,8);close(r.cost,12);close(r.costPerMile,.12);close(r.net,80);close(r.netPerMile,.8);close(r.netPerHour,20);
+});
+
+
+// Regression coverage for the production calculator audit.
+test('break-even counts exact decimal contribution without an extra unit',()=>{
+  assert.deepEqual(c.breakeven({fixed:130,variable:1,price:1.13}),{units:1000,revenue:1130,contribution:.13});
+  assert.equal(c.breakeven({fixed:130.01,variable:1,price:1.13}).units,1001);
+  assert.throws(()=>c.breakeven({fixed:1e12,variable:0,price:1e-12}),/too large/);
+});
+test('savings exact deposits do not add a month',()=>{
+  assert.equal(c.savings({target:220.24,saved:100,contribution:10.02}).months,12);
+  assert.equal(c.savings({target:220.25,saved:100,contribution:10.02}).months,13);
+  assert.equal(c.savings({target:.04,saved:.03,contribution:.01}).months,1);
+});
+test('emergency fund exact decimal expense and deposit counts',()=>{
+  assert.deepEqual(c.emergency({expenses:1000.02,months:6,saved:4799.4,contribution:100.06}),{target:6000.12,remaining:1200.72,months:12});
+  assert.equal(c.emergency({expenses:1000.02,months:6,saved:4799.39,contribution:100.06}).months,13);
+});
+test('tip half cents round up and allocations reconcile in cents',()=>{
+  const r=c.tip({bill:10.35,tip:10,people:3});
+  assert.deepEqual(r,{total:11.39,tip:1.04,share:3.79,extra:2,highShare:3.8});
+  for(let bill=1;bill<=1000;bill+=7)for(let pct=1;pct<=100;pct+=3){
+    const actual=c.tip({bill:bill/100,tip:pct,people:7});
+    const expected=Math.floor((bill*pct+50)/100);
+    assert.equal(Math.round(actual.tip*100),expected);
+    assert.equal(Math.round(actual.total*100),bill+expected);
+    assert.equal(Math.round(actual.share*100)*7+actual.extra,bill+expected);
+  }
+});
+test('discount and tax round step-by-step so displayed cents reconcile',()=>{
+  assert.deepEqual(c.discount({price:10.05,discount:10,tax:0}),{total:9.04,saved:1.01,subtotal:9.04,tax:0});
+  assert.deepEqual(c.discount({price:9.05,discount:0,tax:10}),{total:9.96,saved:0,subtotal:9.05,tax:.91});
+});
+test('rent versus buy ties compare exact rounded totals',()=>{
+  assert.deepEqual(c.rentBuy({rent:100.01,rinc:0,yrs:10,mort:100.01,maint:0}),{rentTotal:12001.2,buyTotal:12001.2,difference:0,lower:"Equal cash outflow"});
+  assert.equal(c.rentBuy({rent:100,rinc:10,yrs:2,mort:105,maint:0}).lower,"Equal cash outflow");
+});
+test('BMI display precision preserves the classification near thresholds',()=>{
+  for(const [boundary,category] of [[18.5,"Underweight"],[25,"Healthy weight range"],[30,"Overweight"]]){
+    const weight=(boundary-.02)*69*69/703;
+    const v=c.bmi({feet:5,inches:9,weight});
+    assert.equal(v.category,category);
+    assert.ok(Number(v.bmiDisplay)<boundary,v.bmiDisplay);
+  }
+  assert.equal(c.bmi({feet:5,inches:9,weight:165}).bmiDisplay,"24.4");
+});
+test('final grade minimum always rounds up to hundredths',()=>{
+  const r=c.finalGrade({curr:90,want:95.002,wt:50});
+  assert.equal(r.required,100.01);assert.match(r.outcome,/Not achievable/);
+  assert.equal(c.finalGrade({curr:90,want:94.999,wt:50}).required,100);
+  assert.equal(c.finalGrade({curr:90,want:45.0001,wt:50}).required,.01);
+  assert.equal(c.finalGrade({curr:90,want:45,wt:50}).required,0);
+});
+test('paycheck rejects unaffordable after-tax deductions and reconciles cents',()=>{
+  const input={gross:1000,preTax:100,taxRate:20,postTax:720,periods:"26"};
+  assert.equal(c.paycheck(input).net,0);
+  assert.throws(()=>c.paycheck({...input,postTax:720.01}),/After-tax deductions/);
+  assert.deepEqual(c.paycheck({gross:10.35,preTax:0,taxRate:10,postTax:0,periods:"12"}),{net:9.31,tax:1.04,deductions:0,annual:111.72});
+});
+test('payment processing fees and net agree; reverse gross is sufficient',()=>{
+  assert.deepEqual(c.fees({amt:10.35,pct:10,fix:0}),{net:9.31,fee:1.04,charge:11.5});
+  const fee=c.fees({amt:100,pct:2.9,fix:.3});
+  assert.ok(c.fees({amt:fee.charge,pct:2.9,fix:.3}).net>=100);
+  assert.ok(c.fees({amt:Math.round(fee.charge*100-1)/100,pct:2.9,fix:.3}).net<100);
+});
+test('zero-interest credit payoff accepts the exact 1200-month boundary',()=>{
+  assert.deepEqual(c.credit({balance:2412,apr:0,payment:2.01}),{months:1200,interest:0,total:2412});
+  assert.throws(()=>c.credit({balance:2412.01,apr:0,payment:2.01}),/exceeds 100 years/);
+});
+test('debt planner accepts exact sum of minimum payments',()=>{
+  const input={budget:300.08,balance1:1000,apr1:0,min1:100,balance2:1000,apr2:0,min2:200.08,balance3:0,apr3:0,min3:0,strategy:"avalanche"};
+  assert.equal(c.debtPlan(input).months,7);
+  assert.equal(c.debtPlan({...input,apr1:10}).starting,2000);
+  assert.throws(()=>c.debtPlan({...input,budget:300.07}),/cover the entered minimum/);
 });

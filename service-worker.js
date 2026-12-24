@@ -1,5 +1,5 @@
 /* Only public site files are cached, never calculator entries. */
-const CACHE="habari-professional-20261223-fx-v1";
+const CACHE="habari-professional-20261223-accuracy-v3";
 const ASSETS=[
   "/",
   "/rental-property-calculator.html",
@@ -40,12 +40,10 @@ const ASSETS=[
   "/fuel-cost-calculator.html",
   "/freelance-rate.html",
   "/style.css?v=20261222-professional",
-  "/app.js?v=20261222-professional",
-  "/calculators.js?v=20261222-professional",
-  "/features.js?v=20261222-professional",
-  "/app.js?v=20261223-fx",
-  "/calculators.js?v=20261223-fx",
-  "/currency-rates.js?v=20261223-fx",
+  "/app.js?v=20261223-accuracy",
+  "/calculators.js?v=20261223-accuracy",
+  "/features.js?v=20261223-accuracy",
+  "/currency-rates.js?v=20261223-fx-world",
   "/favicon.svg",
   "/favicon.ico",
   "/favicon.png",

@@ -16,6 +16,47 @@
   const positive = (value, label) => number(value, label, 0.01);
   const percent = (value, label, max = 100) => number(value, label, 0, max) / 100;
   const money = value => number(value, "Amount");
+  // A decimal value is represented by an integer coefficient and base-10 scale.
+  // This avoids binary floating-point artifacts in currency rounding and ceil counts.
+  const pow10 = places => 10n ** BigInt(places);
+  const decimal = value => {
+    const [coefficient, exponent="0"] = String(value).toLowerCase().split("e");
+    const [whole, fractions=""] = coefficient.split(".");
+    let n = BigInt(whole+fractions), s = fractions.length-Number(exponent);
+    if(s<0){n*=pow10(-s);s=0;}
+    return {n,s};
+  };
+  const align = (a,b) => {
+    const s=Math.max(a.s,b.s);
+    return [a.n*pow10(s-a.s),b.n*pow10(s-b.s),s];
+  };
+  const add = (a,b) => {const [x,y,s]=align(a,b);return {n:x+y,s};};
+  const subtract = (a,b) => {const [x,y,s]=align(a,b);return {n:x-y,s};};
+  const multiply = (a,b) => ({n:a.n*b.n,s:a.s+b.s});
+  const decimalNumber = a => Number(a.n.toString()+"e-"+a.s);
+  const roundRatio = (n,d) => (2n*n+d)/(2n*d); // nonnegative, half-up
+  const cents = a => roundRatio(a.n*100n,pow10(a.s));
+  const moneyFromCents = n => Number(n.toString()+"e-2");
+  const percentageCents = (amount,pct) => {
+    const p=decimal(pct);
+    return roundRatio(amount*p.n,pow10(p.s)*100n);
+  };
+  const ceilRatio = (a,b) => {
+    if(a.n<=0n)return 0;
+    if(b.n<=0n)throw new Error("The divisor must be greater than zero.");
+    const n=a.n*pow10(b.s),d=b.n*pow10(a.s),count=(n+d-1n)/d;
+    if(count>BigInt(Number.MAX_SAFE_INTEGER))throw new Error("The required count is too large. Check the entered values.");
+    return Number(count);
+  };
+  const bmiRange = value => value<18.5?"Underweight":value<25?"Healthy weight range":value<30?"Overweight":"Obesity";
+  const bmiText = value => {
+    const category=bmiRange(value);
+    for(let digits=1;digits<=8;digits++){
+      const shown=value.toFixed(digits);
+      if(bmiRange(Number(shown))===category)return shown;
+    }
+    return String(value);
+  };
   const payment = (principal, rate, n) => rate === 0 ? principal/n : principal * rate / -Math.expm1(-n * Math.log1p(rate));
   const date = (value) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error("Choose a valid calendar date.");
@@ -36,9 +77,13 @@
     paycheck(v) {
       const gross=money(v.gross), pre=money(v.preTax), post=money(v.postTax);
       if(pre>gross) throw new Error("Pre-tax deductions cannot exceed gross pay.");
-      const tax=(gross-pre)*percent(v.taxRate,"Estimated combined tax rate");
-      const net=gross-pre-tax-post;
-      return {net,tax,deductions:pre+post,annual:net*number(Number(v.periods),"Pay periods per year",1,366,true)};
+      const rate=number(v.taxRate,"Estimated combined tax rate",0,100);
+      const grossCents=cents(decimal(gross)),preCents=cents(decimal(pre)),postCents=cents(decimal(post));
+      const taxCents=percentageCents(grossCents-preCents,rate);
+      const netCents=grossCents-preCents-taxCents-postCents;
+      if(netCents<0n)throw new Error("After-tax deductions cannot exceed pay remaining after pre-tax deductions and estimated taxes.");
+      const periods=number(Number(v.periods),"Pay periods per year",1,366,true);
+      return {net:moneyFromCents(netCents),tax:moneyFromCents(taxCents),deductions:moneyFromCents(preCents+postCents),annual:moneyFromCents(netCents*BigInt(periods))};
     },
     rental(v) {
       const price=positive(v.price,"Property price"), upfront=positive(v.invested,"Initial cash invested");
@@ -59,8 +104,15 @@
       const budget=positive(v.budget,"Monthly payment budget");
       const debts=[1,2,3].map(i=>({balance:money(v["balance"+i]),rate:percent(v["apr"+i],"APR")/12,min:money(v["min"+i]),id:i})).filter(d=>d.balance>0);
       if (!["avalanche","snowball"].includes(v.strategy)) throw new Error("Select a payoff strategy.");
-      const starting=debts.reduce((a,d)=>a+d.balance,0);
-      if(debts.reduce((a,d)=>a+d.min,0)>budget) throw new Error("Monthly budget must cover the entered minimum payments.");
+      const startingExact=debts.reduce((a,d)=>add(a,decimal(d.balance)),decimal(0));
+      const starting=decimalNumber(startingExact);
+      const minimums=debts.reduce((a,d)=>add(a,decimal(d.min)),decimal(0));
+      if(subtract(minimums,decimal(budget)).n>0n) throw new Error("Monthly budget must cover the entered minimum payments.");
+      if(debts.every(d=>d.rate===0)){
+        const months=ceilRatio(startingExact,decimal(budget));
+        if(months>1200)throw new Error("Payoff exceeds 100 years. Increase the budget or review the rates.");
+        return {months,interest:0,total:starting,starting};
+      }
       let interest=0, total=0, count=0;
       while(debts.some(d=>d.balance>1e-8) && count<1200){
         let remaining=budget;
@@ -74,9 +126,9 @@
       return {months:count,interest,total,starting};
     },
     currency(v) {
-      const amount=money(v.amount), rate=number(v.rate,"Exchange rate",1e-8,1e9);
-      const codes=["USD","EUR","GBP","CAD","AUD","INR","KES","TZS","NGN","ZAR","JPY","CHF","CNY","AED","MXN","BRL"];
-      if(!codes.includes(v.from)||!codes.includes(v.to)) throw new Error("Select valid currencies.");
+      const amount=money(v.amount), rate=number(v.rate,"Exchange rate",Number.MIN_VALUE,Number.MAX_VALUE);
+      if(typeof v.from!=="string" || typeof v.to!=="string" || !/^[A-Z]{3}$/.test(v.from) || !/^[A-Z]{3}$/.test(v.to)) throw new Error("Select valid currencies.");
+      if(!Number.isFinite(amount*rate)) throw new Error("The converted amount is too large.");
       if(v.from===v.to && rate!==1) throw new Error("Use a rate of 1 for the same currency.");
       const formatter=new Intl.NumberFormat("en-US",{style:"currency",currency:v.to});
       return {converted:formatter.format(amount*rate),rate:"1 "+v.from+" = "+rate.toPrecision(12).replace(/(?:\.0+|(\.\d*?[1-9])0+)$/,"$1")+" "+v.to};
@@ -109,13 +161,14 @@
       return {balance,interest:balance-principal};
     },
     rentBuy(v) {
-      const rent=money(v.rent), increase=number(v.rinc,"Annual rent increase",-99,100)/100;
-      const years=number(v.yrs,"Years",1,100,true), monthly=money(v.mort)+money(v.maint);
-      let rentTotal=0, annual=rent*12;
-      for(let i=0;i<years;i++){rentTotal+=annual;annual*=1+increase;}
-      const buyTotal=monthly*12*years;
-      return {rentTotal,buyTotal,difference:Math.abs(rentTotal-buyTotal),
-        lower:rentTotal===buyTotal?"Equal cash outflow":rentTotal<buyTotal?"Renting":"Buying"};
+      const rent=money(v.rent), increase=number(v.rinc,"Annual rent increase",-99,100);
+      const years=number(v.yrs,"Years",1,100,true), monthly=add(decimal(money(v.mort)),decimal(money(v.maint)));
+      const rate=decimal(increase), factor=add(decimal(1),{n:rate.n,s:rate.s+2});
+      let rentTotal=decimal(0), annual=multiply(decimal(rent),decimal(12));
+      for(let i=0;i<years;i++){rentTotal=add(rentTotal,annual);annual=multiply(annual,factor);}
+      const rentCents=cents(rentTotal),buyCents=cents(multiply(monthly,decimal(years*12)));
+      return {rentTotal:moneyFromCents(rentCents),buyTotal:moneyFromCents(buyCents),difference:moneyFromCents(rentCents>=buyCents?rentCents-buyCents:buyCents-rentCents),
+        lower:rentCents===buyCents?"Equal cash outflow":rentCents<buyCents?"Renting":"Buying"};
     },
     inflation(v) {
       const amount=money(v.amt), rate=number(v.rate,"Annual inflation",-99,100)/100;
@@ -123,9 +176,18 @@
       return {purchasing:amount/factor,future:amount*factor};
     },
     fees(v) {
-      const amount=money(v.amt), rate=percent(v.pct,"Percentage fee",99.99), fixed=money(v.fix);
-      const fee=amount*rate+fixed;
-      return {net:amount-fee,fee,charge:(amount+fixed)/(1-rate)};
+      const amount=cents(decimal(money(v.amt))),rate=number(v.pct,"Percentage fee",0,99.99),fixed=cents(decimal(money(v.fix)));
+      const feeFor = gross => percentageCents(gross,rate)+fixed;
+      const fee=feeFor(amount), p=decimal(rate), denominator=pow10(p.s)*100n;
+      // The rounded net is monotone. Find the smallest whole-cent gross charge
+      // that actually covers the desired net under this example rounding rule.
+      const remaining=denominator-p.n;
+      let lo=amount,hi=((amount+fixed)*denominator+remaining-1n)/remaining;
+      while(lo<hi){
+        const mid=(lo+hi)/2n;
+        if(mid-feeFor(mid)>=amount)hi=mid;else lo=mid+1n;
+      }
+      return {net:moneyFromCents(amount-fee),fee:moneyFromCents(fee),charge:moneyFromCents(lo)};
     },
     roi(v) {
       const invested=positive(v.inv,"Amount invested"), returned=money(v.ret);
@@ -154,10 +216,12 @@
       return {monthly:daily*30,daily,kwh,yearly:daily*365};
     },
     finalGrade(v) {
-      const current=percent(v.curr,"Current grade"), desired=percent(v.want,"Desired grade");
-      const weight=number(v.wt,"Exam weight",0.01,100)/100;
-      const required=(desired-current*(1-weight))/weight*100;
-      return {required:Math.max(0,required),outcome:required>100+1e-9?"Not achievable on a 0–100% exam":required<=0?"Target reached even with a zero exam grade":"Achievable if required score is earned"};
+      const current=decimal(number(v.curr,"Current grade",0,100)),desired=decimal(number(v.want,"Desired grade",0,100));
+      const weight=decimal(number(v.wt,"Exam weight",0.01,100));
+      const numerator=subtract(multiply(desired,decimal(100)),multiply(current,subtract(decimal(100),weight)));
+      // A displayed minimum score must not round below the score actually needed.
+      const required=ceilRatio(multiply(numerator,decimal(100)),weight)/100;
+      return {required,outcome:required>100?"Not achievable on a 0–100% exam":required===0?"Target reached even with a zero exam grade":"Achievable if required score is earned"};
     },
     tdee(v) {
       const age=number(v.age,"Age",19,78,true), weight=number(v.wt,"Weight (lb)",66,660)*0.45359237;
@@ -200,6 +264,11 @@
     credit(v) {
       const principal = money(v.balance), r = percent(v.apr,"APR")/12, pay = positive(v.payment,"Monthly payment");
       if (principal === 0) return {months:0,interest:0,total:0};
+      if (r===0) {
+        const count=ceilRatio(decimal(principal),decimal(pay));
+        if(count>1200)throw new Error("Estimated payoff exceeds 100 years at this payment. Enter a higher payment.");
+        return {months:count,interest:0,total:principal};
+      }
       if (pay <= principal*r) throw new Error("Payment must exceed the first month's interest (" + (principal*r).toFixed(2) + ") to reduce the balance.");
       const exact = r === 0 ? principal/pay : -Math.log1p(-principal*r/pay)/Math.log1p(r);
       if (!Number.isFinite(exact) || exact > 1200) throw new Error("Estimated payoff exceeds 100 years at this payment. Enter a higher payment.");
@@ -221,32 +290,30 @@
       return {balance,contributed,growth:balance-contributed};
     },
     emergency(v) {
-      const expenses = money(v.expenses), target = number(v.months,"Months of expenses",1,24,true)*expenses;
-      const remaining = Math.max(0,target-money(v.saved)), contribution = money(v.contribution);
-      return {target,remaining,months:remaining === 0 ? 0 : contribution === 0 ? null : Math.ceil(remaining/contribution)};
+      const expenses=decimal(money(v.expenses)), target=multiply(decimal(number(v.months,"Months of expenses",1,24,true)),expenses);
+      const remaining=subtract(target,decimal(money(v.saved))), contribution=decimal(money(v.contribution));
+      return {target:decimalNumber(target),remaining:Math.max(0,decimalNumber(remaining)),months:remaining.n<=0n?0:contribution.n===0n?null:ceilRatio(remaining,contribution)};
     },
     profit(v) {
       const cost = money(v.cost), price = money(v.price), profit = price-cost;
       return {profit,margin:price === 0 ? null : profit/price*100,markup:cost === 0 ? null : profit/cost*100};
     },
     discount(v) {
-      const price = money(v.price), off = percent(v.discount,"Discount"), rate = percent(v.tax,"Sales tax");
-      const saved = price*off, subtotal = price-saved, tax = subtotal*rate;
-      return {total:subtotal+tax,saved,subtotal,tax};
+      const price=cents(decimal(money(v.price))), off=number(v.discount,"Discount",0,100), rate=number(v.tax,"Sales tax",0,100);
+      const saved=percentageCents(price,off),subtotal=price-saved,tax=percentageCents(subtotal,rate);
+      return {total:moneyFromCents(subtotal+tax),saved:moneyFromCents(saved),subtotal:moneyFromCents(subtotal),tax:moneyFromCents(tax)};
     },
     tip(v) {
-      const bill = money(v.bill), rate = percent(v.tip,"Tip percentage"), people = number(v.people,"Number of people",1,10000,true);
-      const tip = Math.round(bill*rate*100)/100, total = Math.round((bill+tip)*100)/100;
-      // Round down each share, then allocate the remaining cents to individual diners.
-      const cents = Math.round(total*100), base = Math.floor(cents/people);
-      return {total,tip,share:base/100,extra:cents%people,highShare:(base+1)/100};
+      const bill=cents(decimal(money(v.bill))),rate=number(v.tip,"Tip percentage",0,100),people=BigInt(number(v.people,"Number of people",1,10000,true));
+      const tip=percentageCents(bill,rate),total=bill+tip,base=total/people;
+      return {total:moneyFromCents(total),tip:moneyFromCents(tip),share:moneyFromCents(base),extra:Number(total%people),highShare:moneyFromCents(base+1n)};
     },
     bmi(v) {
       const height = number(v.feet,"Feet",0,9,true)*12+number(v.inches,"Inches",0,11.999);
       const weight = positive(v.weight,"Weight");
       if (height === 0) throw new Error("Height must be greater than zero.");
       const bmi = weight/(height*height)*703;
-      return {bmi,category:bmi<18.5?"Underweight":bmi<25?"Healthy weight range":bmi<30?"Overweight":"Obesity"};
+      return {bmi,bmiDisplay:bmiText(bmi),category:bmiRange(bmi)};
     },
     age(v) {
       const dob = date(v.birth), target = date(v.target);
@@ -260,15 +327,16 @@
       return {change:(next-original)/original*100,difference:next-original};
     },
     breakeven(v) {
-      const fixed = money(v.fixed), variable = money(v.variable), price = money(v.price);
-      if (price <= variable) throw new Error("Selling price must exceed variable cost per unit.");
-      const units = Math.ceil(fixed/(price-variable));
-      return {units,revenue:units*price,contribution:price-variable};
+      const fixed=decimal(money(v.fixed)),variable=decimal(money(v.variable)),price=decimal(money(v.price));
+      const contribution=subtract(price,variable);
+      if(contribution.n<=0n)throw new Error("Selling price must exceed variable cost per unit.");
+      const units=ceilRatio(fixed,contribution);
+      return {units,revenue:decimalNumber(multiply(decimal(units),price)),contribution:decimalNumber(contribution)};
     },
     savings(v) {
-      const target = money(v.target), saved = money(v.saved), contribution = money(v.contribution);
-      const remaining = Math.max(0,target-saved);
-      return {remaining,months:remaining === 0 ? 0 : contribution === 0 ? null : Math.ceil(remaining/contribution),progress:target === 0 ? 100 : Math.min(100,saved/target*100)};
+      const target=money(v.target),saved=money(v.saved),contribution=decimal(money(v.contribution));
+      const remaining=subtract(decimal(target),decimal(saved));
+      return {remaining:Math.max(0,decimalNumber(remaining)),months:remaining.n<=0n?0:contribution.n===0n?null:ceilRatio(remaining,contribution),progress:target===0?100:Math.min(100,saved/target*100)};
     },
     unitprice(v) {
       const a = money(v.priceA)/positive(v.sizeA,"Quantity A"), b = money(v.priceB)/positive(v.sizeB,"Quantity B");

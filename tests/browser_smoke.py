@@ -26,7 +26,7 @@ try:
         # The calculator suite tests local functionality, not third-party advertising.
         page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(base) else route.abort())
         fx_url='https://open.er-api.com/v6/latest/USD'
-        fx_rates={'USD':1,'EUR':.9,'GBP':.8,'CAD':1.4,'AUD':1.5,'INR':83,'KES':130,'TZS':2500,'NGN':1500,'ZAR':18,'JPY':150,'CHF':.88,'CNY':7.2,'AED':3.67,'MXN':20,'BRL':5.5}
+        fx_rates={'USD':1,'EUR':.9,'GBP':.8,'CAD':1.4,'AUD':1.5,'INR':83,'KES':130,'TZS':2500,'NGN':1500,'ZAR':18,'JPY':150,'CHF':.88,'CNY':7.2,'AED':3.67,'MXN':20,'BRL':5.5,'NZD':1.8,'UGX':4200,'XOF':600,'FOK':7}
         def mock_rates(route):
             now=int(time.time())
             route.fulfill(status=200,content_type='application/json',headers={'Access-Control-Allow-Origin':'*'},body=json.dumps({'result':'success','base_code':'USD','rates':fx_rates,'time_last_update_unix':now-3600,'time_next_update_unix':now+82800}))
@@ -187,6 +187,18 @@ try:
         assert 'UTC' in page.locator('#fx-as-of').inner_text()
         assert page.locator('form input').count()==1
         assert page.locator('form select').count()==2
+        assert page.locator('#from option').count()==len(fx_rates)
+        assert page.locator('#to option').count()==len(fx_rates)
+        assert 'Ugandan' in page.locator('#to option[value="UGX"]').inner_text()
+        assert '(UGX)' in page.locator('#to option[value="UGX"]').inner_text()
+        page.locator('#to').select_option('UGX')
+        assert float(page.locator('form').get_attribute('data-exchange-rate'))==4200
+        page.locator('#from').select_option('NZD')
+        assert float(page.locator('form').get_attribute('data-exchange-rate'))==4200/1.8
+        page.locator('form button[type=reset]').click()
+        page.locator('#result').wait_for(state='visible')
+        assert page.locator('#from').input_value()=='USD'
+        assert page.locator('#to').input_value()=='EUR' 
         assert page.locator('#rate, #fee, [data-key="feeAmount"]').count()==0
         page.locator('#to').select_option('TZS')
         assert float(page.locator('form').get_attribute('data-exchange-rate'))==2500
@@ -232,6 +244,45 @@ try:
         page.locator('#taxRate').fill('20')
         page.locator('form button[type=submit]').click()
         assert page.locator('[data-key="netAnnual"]').inner_text()=='$49,400.00'
+        # Regression scenarios from the production audit.
+        def calculate_fields(path, fields):
+            page.goto(base+path)
+            for field,value in fields.items():
+                page.locator('#'+field).fill(str(value))
+            page.locator('form button[type=submit]').click()
+        def result_text(key):
+            return page.locator('[data-key="'+key+'"]').inner_text()
+        calculate_fields('break-even-calculator.html',{'fixed':130,'variable':1,'price':1.13})
+        assert result_text('units')=='1,000'
+        calculate_fields('savings-goal-calculator.html',{'target':220.24,'saved':100,'contribution':10.02})
+        assert result_text('months')=='12 months'
+        calculate_fields('emergency-fund.html',{'expenses':1000.02,'months':6,'saved':4799.4,'contribution':100.06})
+        assert result_text('months')=='12 months'
+        calculate_fields('tip-calculator.html',{'bill':10.35,'tip':10,'people':3})
+        assert result_text('tip')=='$1.04' and result_text('total')=='$11.39'
+        note=page.locator('[data-tip-note]').inner_text()
+        assert '2 people pay $3.80 each' in note
+        page.get_by_role('button',name='Save result',exact=True).click()
+        page.locator('.page-history .history-item summary').click()
+        assert note in page.locator('.page-history .history-item').inner_text()
+        page.get_by_role('button',name='Delete saved result',exact=True).click()
+        for discount_path in ['discount-calculator.html','discount-calculator.htm']:
+            calculate_fields(discount_path,{'price':10.05,'discount':10,'tax':0})
+            assert result_text('saved')=='$1.01' and result_text('total')=='$9.04'
+        calculate_fields('rent-vs-buy-calculator.html',{'rent':100.01,'rinc':0,'mort':100.01,'maint':0,'yrs':10})
+        assert result_text('lower')=='Equal cash outflow' and result_text('difference')=='$0.00'
+        calculate_fields('bmi-calculator.html',{'feet':5,'inches':9,'weight':169.1})
+        assert float(result_text('bmiDisplay'))<25 and result_text('category')=='Healthy weight range'
+        calculate_fields('final-grade-calculator.html',{'curr':90,'want':95.002,'wt':50})
+        assert result_text('required')=='100.01%' and 'Not achievable' in result_text('outcome')
+        calculate_fields('paycheck-calculator.html',{'gross':1000,'preTax':100,'taxRate':20,'postTax':720.01})
+        assert page.locator('#error').is_visible() and 'After-tax deductions' in page.locator('#error').inner_text()
+        calculate_fields('stripe-paypal-fee-calculator.html',{'amt':10.35,'pct':10,'fix':0})
+        assert result_text('net')=='$9.31' and result_text('fee')=='$1.04'
+        calculate_fields('credit-card-payoff.html',{'balance':2412,'apr':0,'payment':2.01})
+        assert result_text('months')=='1,200 months'
+        calculate_fields('debt-payoff-planner.html',{'budget':300.08,'balance1':1000,'apr1':0,'min1':100,'balance2':1000,'apr2':0,'min2':200.08,'balance3':0,'apr3':0,'min3':0})
+        assert result_text('months')=='7 months'
         page.goto(base+'mortgage-calculator.html')
         if os.environ.get('SCREENSHOT_DIR'):
             page.screenshot(path=str(Path(os.environ['SCREENSHOT_DIR'])/'mortgage.png'),full_page=True)

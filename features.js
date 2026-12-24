@@ -179,7 +179,12 @@
   panel.after(localHistory);renderPageHistory();
   const actions=el("div","result-actions"), actionStatus=el("p","action-status");actionStatus.hidden=true;actionStatus.setAttribute("role","status");
   const report=msg=>{actionStatus.textContent=msg;actionStatus.hidden=false;};
-  const rows=()=>[...result.querySelectorAll("dl > div:not([hidden])")].map(r=>r.querySelector("dt").textContent+": "+r.querySelector("dd").textContent);
+  const rows=()=>{
+    const lines=[...result.querySelectorAll("dl > div:not([hidden])")].map(r=>r.querySelector("dt").textContent+": "+r.querySelector("dd").textContent);
+    const tipNote=result.querySelector("[data-tip-note]");
+    if(tipNote&&tipNote.textContent)lines.push(tipNote.textContent);
+    return lines;
+  };
   const shareText=()=>[pageTitle,...rows(),"Estimate only.",canonical.href].join("\n");
   const share=button("secondary-action","Share results",async()=>{
     if(result.hidden)return;
