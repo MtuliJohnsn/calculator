@@ -74,9 +74,9 @@
       return {months:count,interest,total,starting};
     },
     currency(v) {
-      const amount=money(v.amount), rate=number(v.rate,"Exchange rate",1e-8,1e9);
-      const codes=["USD","EUR","GBP","CAD","AUD","INR","KES","TZS","NGN","ZAR","JPY","CHF","CNY","AED","MXN","BRL"];
-      if(!codes.includes(v.from)||!codes.includes(v.to)) throw new Error("Select valid currencies.");
+      const amount=money(v.amount), rate=number(v.rate,"Exchange rate",Number.MIN_VALUE,Number.MAX_VALUE);
+      if(typeof v.from!=="string" || typeof v.to!=="string" || !/^[A-Z]{3}$/.test(v.from) || !/^[A-Z]{3}$/.test(v.to)) throw new Error("Select valid currencies.");
+      if(!Number.isFinite(amount*rate)) throw new Error("The converted amount is too large.");
       if(v.from===v.to && rate!==1) throw new Error("Use a rate of 1 for the same currency.");
       const formatter=new Intl.NumberFormat("en-US",{style:"currency",currency:v.to});
       return {converted:formatter.format(amount*rate),rate:"1 "+v.from+" = "+rate.toPrecision(12).replace(/(?:\.0+|(\.\d*?[1-9])0+)$/,"$1")+" "+v.to};

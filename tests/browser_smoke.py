@@ -26,7 +26,7 @@ try:
         # The calculator suite tests local functionality, not third-party advertising.
         page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(base) else route.abort())
         fx_url='https://open.er-api.com/v6/latest/USD'
-        fx_rates={'USD':1,'EUR':.9,'GBP':.8,'CAD':1.4,'AUD':1.5,'INR':83,'KES':130,'TZS':2500,'NGN':1500,'ZAR':18,'JPY':150,'CHF':.88,'CNY':7.2,'AED':3.67,'MXN':20,'BRL':5.5}
+        fx_rates={'USD':1,'EUR':.9,'GBP':.8,'CAD':1.4,'AUD':1.5,'INR':83,'KES':130,'TZS':2500,'NGN':1500,'ZAR':18,'JPY':150,'CHF':.88,'CNY':7.2,'AED':3.67,'MXN':20,'BRL':5.5,'NZD':1.8,'UGX':4200,'XOF':600,'FOK':7}
         def mock_rates(route):
             now=int(time.time())
             route.fulfill(status=200,content_type='application/json',headers={'Access-Control-Allow-Origin':'*'},body=json.dumps({'result':'success','base_code':'USD','rates':fx_rates,'time_last_update_unix':now-3600,'time_next_update_unix':now+82800}))
@@ -187,6 +187,18 @@ try:
         assert 'UTC' in page.locator('#fx-as-of').inner_text()
         assert page.locator('form input').count()==1
         assert page.locator('form select').count()==2
+        assert page.locator('#from option').count()==len(fx_rates)
+        assert page.locator('#to option').count()==len(fx_rates)
+        assert 'Ugandan' in page.locator('#to option[value="UGX"]').inner_text()
+        assert '(UGX)' in page.locator('#to option[value="UGX"]').inner_text()
+        page.locator('#to').select_option('UGX')
+        assert float(page.locator('form').get_attribute('data-exchange-rate'))==4200
+        page.locator('#from').select_option('NZD')
+        assert float(page.locator('form').get_attribute('data-exchange-rate'))==4200/1.8
+        page.locator('form button[type=reset]').click()
+        page.locator('#result').wait_for(state='visible')
+        assert page.locator('#from').input_value()=='USD'
+        assert page.locator('#to').input_value()=='EUR' 
         assert page.locator('#rate, #fee, [data-key="feeAmount"]').count()==0
         page.locator('#to').select_option('TZS')
         assert float(page.locator('form').get_attribute('data-exchange-rate'))==2500

@@ -197,11 +197,14 @@ test('payoff planner budget, strategy, and zero interest',()=>{
   assert.ok(c.debtPlan({...multiple,strategy:'avalanche'}).interest<=c.debtPlan({...multiple,strategy:'snowball'}).interest);
 });
 const fx = require('../currency-rates.js');
-const fixtureRates = {USD:1,EUR:.9,GBP:.8,CAD:1.4,AUD:1.5,INR:83,KES:130,TZS:2500,NGN:1500,ZAR:18,JPY:150,CHF:.88,CNY:7.2,AED:3.67,MXN:20,BRL:5.5};
+const providerCodes = "AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLF CLP CNH CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP FOK GBP GEL GGP GHS GIP GMD GNF GTQ GYD HKD HNL HRK HTG HUF IDR ILS IMP INR IQD IRR ISK JEP JMD JOD JPY KES KGS KHR KID KMF KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SLL SOS SRD SSP STN SYP SZL THB TJS TMT TND TOP TRY TTD TVD TWD TZS UAH UGX USD UYU UZS VES VND VUV WST XAF XCD XCG XDR XOF XPF YER ZAR ZMW ZWG ZWL".split(" ");
+// Synthetic rates for the provider code coverage; not live quotes.
+const fixtureRates = {...Object.fromEntries(providerCodes.map((code,i)=>[code,(i+1)/10])),USD:1,EUR:.9,GBP:.8,CAD:1.4,AUD:1.5,INR:83,KES:130,TZS:2500,NGN:1500,ZAR:18,JPY:150,CHF:.88,CNY:7.2,AED:3.67,MXN:20,BRL:5.5,IRR:2000000,KWD:.3};
 const fixture = now => ({result:"success",base_code:"USD",rates:fixtureRates,time_last_update_unix:Math.floor(now/1000)-3600,time_next_update_unix:Math.floor(now/1000)+82800});
-test('all 256 currency pairs and reciprocal rates without fees',()=>{
+test('all provider currency pairs and reciprocal rates without fees',()=>{
   const data=fx.validate(fixture(Date.now()));
-  for(const from of fx.CODES) for(const to of fx.CODES){
+  assert.deepEqual(fx.availableCodes(data),providerCodes);
+  for(const from of providerCodes) for(const to of providerCodes){
     const rate=fx.crossRate(data,from,to);
     close(rate,fixtureRates[to]/fixtureRates[from],1e-9);
     close(rate*fx.crossRate(data,to,from),1,1e-12);
@@ -214,6 +217,10 @@ test('all 256 currency pairs and reciprocal rates without fees',()=>{
   assert.equal(fx.crossRate(data,'USD','TZS'),2500);
   assert.equal(fx.crossRate(data,'TZS','USD'),.0004);
   assert.equal(fx.crossRate(data,'EUR','KES'),130/.9);
+  assert.equal(fx.crossRate(data,'KWD','IRR'),2000000/.3);
+  assert.equal(fx.crossRate(data,'IRR','KWD'),.3/2000000);
+  assert.equal(fx.currencyName('FOK'),'Faroese Króna');
+  assert.notEqual(fx.currencyName('UGX'),'UGX');
   assert.equal(c.currency({amount:100,from:'USD',to:'EUR',rate:.9}).converted,'€90.00');
   assert.equal(c.currency({amount:0,from:'USD',to:'USD',rate:1}).converted,'$0.00');
   assert.throws(()=>c.currency({amount:100,from:'USD',to:'USD',rate:.9}));
@@ -224,6 +231,10 @@ test('rejects malformed, missing, expired and non-USD rate tables',()=>{
   for(const data of [null,{...valid,result:'error'},{...valid,base_code:'EUR'},{...valid,rates:{...valid.rates,TZS:0}},{...valid,rates:{...valid.rates,KES:'130'}},{...valid,rates:{USD:1}},{...valid,time_next_update_unix:Math.floor(now/1000)-1},{...valid,time_last_update_unix:Math.floor(now/1000)+3600}]){
     assert.throws(()=>fx.validate(data,now));
   }
+  const added=fx.validate({...valid,rates:{...valid.rates,ZZZ:2,YYY:0,invalid:2}},now);
+  assert.ok(fx.availableCodes(added).includes('ZZZ'));
+  assert.ok(!fx.availableCodes(added).includes('YYY'));
+  assert.ok(!fx.availableCodes(added).includes('invalid'));
   assert.throws(()=>fx.crossRate(null,'USD','KES'));
   assert.throws(()=>fx.crossRate(valid,'XYZ','USD'));
   assert.equal(fx.crossRate(null,'TZS','TZS'),1);
