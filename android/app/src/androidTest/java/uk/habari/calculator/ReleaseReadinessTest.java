@@ -13,7 +13,6 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.webkit.WebView;
 import android.widget.Button;
-import android.view.accessibility.AccessibilityNodeInfo;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import org.json.JSONObject;
@@ -24,6 +23,10 @@ import org.junit.runner.RunWith;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.Assert.*;
+import static androidx.test.espresso.Espresso.onView;
+import static androidx.test.espresso.action.ViewActions.click;
+import static androidx.test.espresso.matcher.RootMatchers.isDialog;
+import static androidx.test.espresso.matcher.ViewMatchers.withText;
 
 @RunWith(AndroidJUnit4.class)
 public class ReleaseReadinessTest {
@@ -147,23 +150,10 @@ public class ReleaseReadinessTest {
         }
     }
     @Test public void categoryNavigationAndSystemBack() throws Exception {
-        nativeButton("Categories");
-        long deadline=SystemClock.elapsedRealtime()+10000;
-        boolean clicked=false;
-        while(!clicked&&SystemClock.elapsedRealtime()<deadline){
-            AccessibilityNodeInfo root=inst.getUiAutomation().getRootInActiveWindow();
-            if(root!=null)for(AccessibilityNodeInfo item:root.findAccessibilityNodeInfosByText("Business")){
-                if("Business".contentEquals(item.getText()==null?"":item.getText())){
-                    AccessibilityNodeInfo node=item;
-                    for(int n=0;n<4&&node!=null;n++,node=node.getParent()){
-                        if(node.isClickable()&&node.performAction(AccessibilityNodeInfo.ACTION_CLICK)){clicked=true;break;}
-                    }
-                    if(clicked)break;
-                }
-            }
-            if(!clicked)SystemClock.sleep(150);
-        }
-        assertTrue("Business category selectable",clicked);
+        // Espresso waits for the real native AlertDialog, instead of relying on
+        // the active accessibility window being the dialog rather than WebView.
+        onView(withText("Categories")).perform(click());
+        onView(withText("Business")).inRoot(isDialog()).perform(click());
         waitFor("location.hash==='#business'");
         inst.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
         waitFor("location.pathname==='/index.html' && location.hash===''");
