@@ -5,6 +5,8 @@ on:
     paths:
       - 'android/**'
       - '.github/workflows/android-build.yml'
+  pull_request:
+    branches: [android-app]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,7 +24,7 @@ jobs:
         with:
           gradle-version: '8.13'
       - name: Test calculator engine
-        run: node --test tests/calculators.test.cjs
+        run: node --test tests/calculators.test.cjs tests/android-regression.test.cjs
       - name: Set up Android command-line tools
         uses: android-actions/setup-android@v3
         with:

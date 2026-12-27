@@ -39,6 +39,16 @@ with sync_playwright() as p:
         page.locator("button.btn-calc").click()
         assert page.locator("#result").is_visible() or page.locator("#error").is_visible(),link
         assert not errors,(link,errors)
+    page.goto(base+"currency-converter.html")
+    assert page.locator("#from option").count() == 166
+    assert page.locator("#to option").count() == 166
+    page.locator("#from").select_option("USD")
+    page.locator("#to").select_option("UGX")
+    page.locator("#amount").fill("100")
+    page.locator("#rate").fill("3700")
+    page.locator("#fee").fill("0")
+    page.locator(".btn-calc").click()
+    assert "370,000" in page.locator("[data-key=converted]").inner_text()
     page.goto(base+"salary-calculator.html")
     page.locator("#rate").fill("25")
     page.locator(".btn-calc").click()

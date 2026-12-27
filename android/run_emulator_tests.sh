@@ -16,7 +16,7 @@ gradle --no-daemon -p android :app:assembleDebug :app:assembleDebugAndroidTest 2
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb install -r android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 set +e
-adb shell am instrument -w -r uk.habari.calculator.test/androidx.test.runner.AndroidJUnitRunner 2>&1 | tee emulator-results/instrumentation-results.txt
+adb shell am instrument -w -r -e class uk.habari.calculator.OfflineEmulatorTest uk.habari.calculator.test/androidx.test.runner.AndroidJUnitRunner 2>&1 | tee emulator-results/instrumentation-results.txt
 status=${PIPESTATUS[0]}
 set -e
 adb logcat -d -s HABARI_TEST:I HABARI_WEB:W AndroidRuntime:E > emulator-results/device-log.txt || true
@@ -37,3 +37,15 @@ for f in Path('emulator-results').glob('*.png'):
     print(f"Real emulator screenshot: {f} ({w}x{h})")
 assert len(list(Path('emulator-results').glob('*.png')))==5
 PY
+
+# Keep the original screenshot smoke test independent. Reset only this freshly
+# installed app on the disposable CI emulator before the extended suite.
+adb shell pm clear uk.habari.calculator
+set +e
+adb shell am instrument -w -r -e class uk.habari.calculator.ReleaseReadinessTest uk.habari.calculator.test/androidx.test.runner.AndroidJUnitRunner 2>&1 | tee emulator-results/regression-results.txt
+status=${PIPESTATUS[0]}
+set -e
+adb logcat -d -s HABARI_TEST:I HABARI_WEB:W AndroidRuntime:E > emulator-results/regression-device-log.txt || true
+if [ "$status" -ne 0 ] || ! grep -Eq '^OK \(27 tests\)' emulator-results/regression-results.txt || grep -Eq 'FAILURES!!!|INSTRUMENTATION_FAILED' emulator-results/regression-results.txt; then
+  echo "Extended Android instrumentation failed" >&2; exit 1
+fi

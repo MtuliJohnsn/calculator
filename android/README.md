@@ -1,6 +1,6 @@
 # HABARI Calculators for Android
 
-A separate Android app project which packages the website's 34 calculators at build time. The public website and Cloudflare configuration are not modified. The app is ad-free and has no Internet permission: calculator logic, search, currency entry (manual rate), favorites, history and theme preferences work without a connection. External links open in another app only when tapped. Native navigation, result sharing, clipboard and PNG export are provided by the Android activity.
+A separate Android app project which packages the website's 34 calculators at build time. The public website and Cloudflare configuration are not modified. The app is ad-free and has no Internet permission: calculator logic, search, currency entry (166 bundled currency codes; manual rate and optional fee), favorites, history and theme preferences work without a connection. External links open in another app only when tapped. Native navigation, result sharing, clipboard and PNG export are provided by the Android activity.
 
 ## Build on Windows or Linux
 Install Android Studio (free), JDK 17, Android SDK Platform 36, and Python 3. Install Gradle 8.13 or use Android Studio with that version, opening the `android` directory as the project. From `android`:
@@ -24,3 +24,5 @@ The build workflow also runs Android instrumentation on API 30 and API 36 standa
 
 ## Google Play submission preparation
 See [play-store/README.md](play-store/README.md) for the store listing, app-specific privacy policy, disclosures and local signing instructions. CI creates a submission ZIP after all build, browser and Android emulator tests pass. No production signing key, paid service or upload to Google Play is configured.
+
+The Android PR workflow runs the original offline smoke test plus a separate 27-test real-WebView regression suite (22 independent engine fixtures, 5 screen/native navigation tests). The browser smoke suite also checks manual USD-to-UGX conversion while blocking external requests. The Android branch retains user-entered rates rather than live network rates; the codes reflect the website provider coverage fixture, not a live-rate feed. Exact decimal arithmetic relies on BigInt support in the installed Android System WebView (tested on the API 30/36 matrix; older API 24 devices need a compatible, updated WebView).
