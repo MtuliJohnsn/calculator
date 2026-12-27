@@ -10,12 +10,14 @@ import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.webkit.WebView;
 import android.widget.Button;
 import android.view.accessibility.AccessibilityNodeInfo;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import org.json.JSONObject;
+import org.json.JSONArray;
 import org.json.JSONTokener;
 import org.junit.*;
 import org.junit.runner.RunWith;
@@ -41,7 +43,8 @@ public class ReleaseReadinessTest {
         inst.waitForIdleSync();
         inst.runOnMainSync(()->web=find(activity.getWindow().getDecorView(),WebView.class,null));
         assertNotNull(web);
-        waitFor("location.pathname==='/index.html' && document.readyState==='complete' && typeof HabariCalculators==='object'");
+        // The directory page intentionally does not import calculators.js.
+        waitFor("location.pathname==='/index.html' && document.readyState==='complete' && document.querySelectorAll('.tool-card').length===34 && !!document.querySelector('.theme-toggle')");
     }
     @After public void tearDown() { finishActivity(); }
     private void finishActivity() { if(activity!=null){inst.runOnMainSync(activity::finish);inst.waitForIdleSync();activity=null;} }
@@ -61,20 +64,39 @@ public class ReleaseReadinessTest {
     private void waitFor(String condition) throws Exception {
         long deadline=SystemClock.elapsedRealtime()+20000;
         do { if(Boolean.TRUE.equals(js(condition)))return;SystemClock.sleep(150); }while(SystemClock.elapsedRealtime()<deadline);
-        fail("Timed out: "+condition+"; URL "+js("location.href"));
+        fail("Timed out: "+condition+"; page state "+js("JSON.stringify({url:location.href,ready:document.readyState,engine:typeof HabariCalculators,cardCount:document.querySelectorAll('.tool-card').length})"));
     }
     private void nativeButton(String label) {
         inst.runOnMainSync(()->{Button b=find(activity.getWindow().getDecorView(),Button.class,label);assertNotNull(label,b);assertTrue(b.performClick());});
     }
     private void open(String path) throws Exception {
         js("location.href="+JSONObject.quote(path));
-        waitFor("location.pathname==="+JSONObject.quote("/"+path)+" && document.readyState==='complete' && !!document.querySelector('.page-favorite')");
+        waitFor("location.pathname==="+JSONObject.quote("/"+path)+" && document.readyState==='complete' && !!document.querySelector('.page-favorite') && typeof HabariCalculators==='object'");
     }
     private void setField(String id,String value) throws Exception {
         assertEquals(true,js("(()=>{let e=document.getElementById("+JSONObject.quote(id)+");if(!e)return false;e.value="+JSONObject.quote(value)+";e.dispatchEvent(new Event('input',{bubbles:true}));return true})()"));
     }
+    private void tapWeb(String selector) throws Exception {
+        String q=JSONObject.quote(selector);
+        js("document.querySelector("+q+").scrollIntoView({block:'center',inline:'center'})");
+        SystemClock.sleep(400);
+        JSONArray rect=new JSONArray((String)js("(()=>{let r=document.querySelector("+q+").getBoundingClientRect();return JSON.stringify([r.left+r.width/2,r.top+r.height/2,innerWidth])})()"));
+        int[] xy=new int[2];
+        AtomicReference<Integer> width=new AtomicReference<>();
+        inst.runOnMainSync(()->{web.getLocationOnScreen(xy);width.set(web.getWidth());});
+        double factor=width.get()/rect.getDouble(2);
+        float x=(float)(xy[0]+rect.getDouble(0)*factor),y=(float)(xy[1]+rect.getDouble(1)*factor);
+        long t=SystemClock.uptimeMillis();
+        MotionEvent down=MotionEvent.obtain(t,t,MotionEvent.ACTION_DOWN,x,y,0);
+        MotionEvent up=MotionEvent.obtain(t,t+80,MotionEvent.ACTION_UP,x,y,0);
+        try { inst.sendPointerSync(down);inst.sendPointerSync(up); } finally {down.recycle();up.recycle();}
+    }
+
     private void calculate() throws Exception { js("document.querySelector('.btn-calc').click()"); }
     private void checkCase(String json) throws Exception {
+        // Use a real calculator document that imports the packaged engine;
+        // the homepage is a directory and intentionally does not import it.
+        open("loan-calculator.html");
         // Test the actual engine loaded by the Android WebView. DOM tests below are separate.
         String script="(()=>{const c="+json+";let out;try{out=HabariCalculators[c.calculator](c.input)}catch(e){return c.error?'PASS':'Unexpected error: '+e.message}"+
           "if(c.error)return 'Expected rejection; got '+JSON.stringify(out);"+
@@ -116,7 +138,7 @@ public class ReleaseReadinessTest {
             waitFor("document.querySelectorAll('#favorite-list a').length===2");
             js("document.querySelector('#favorite-list button').click()");
             waitFor("document.querySelectorAll('#favorite-list a').length===1");
-            js("document.querySelector('#favorite-list a').click()");
+            tapWeb("#favorite-list a");
             waitFor("!!document.querySelector('.page-favorite')");
             nativeButton("Back");waitFor("location.pathname==='/favorites.html'");
             nativeButton("Home");waitFor("location.pathname==='/index.html'");
