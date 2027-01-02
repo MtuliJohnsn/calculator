@@ -1,5 +1,5 @@
 /* Only public site files are cached, never calculator entries. */
-const CACHE="habari-professional-20261223-accuracy-v3";
+const CACHE="habari-professional-20270102-google-only-v4";
 const ASSETS=[
   "/",
   "/rental-property-calculator.html",
@@ -52,8 +52,17 @@ const ASSETS=[
   "/pwa-192.png",
   "/pwa-512.png"
 ];
-self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
-self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("habari-")&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
+self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(asset=>new Request(asset,{cache:"reload"})))).then(()=>self.skipWaiting())));
+self.addEventListener("activate",event=>event.waitUntil((async()=>{
+  await Promise.all((await caches.keys()).filter(key=>key.startsWith("habari-")&&key!==CACHE).map(key=>caches.delete(key)));
+  // This app has never needed notifications. Retire any old ad-push subscription
+  // without removing the legitimate offline calculator registration.
+  try {
+    const subscription=await self.registration.pushManager?.getSubscription();
+    if(subscription)await subscription.unsubscribe();
+  }catch{/* Browser support or an unavailable push service must not break offline use. */}
+  await self.clients.claim();
+})()));
 self.addEventListener("fetch",event=>{
   const request=event.request,url=new URL(request.url);
   if(request.method!=="GET"||url.origin!==self.location.origin)return;
