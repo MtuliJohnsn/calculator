@@ -23,7 +23,7 @@ try:
         page=browser.new_page(viewport={'width':1440,'height':960}, permissions=['clipboard-read','clipboard-write'])
         errors=[]
         page.on('pageerror',lambda error:errors.append(str(error)))
-        # The calculator suite tests local functionality, not third-party advertising.
+        # Record unintended third-party requests before blocking them.
         page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(base) else route.abort())
         fx_url='https://open.er-api.com/v6/latest/USD'
         fx_rates={'USD':1,'EUR':.9,'GBP':.8,'CAD':1.4,'AUD':1.5,'INR':83,'KES':130,'TZS':2500,'NGN':1500,'ZAR':18,'JPY':150,'CHF':.88,'CNY':7.2,'AED':3.67,'MXN':20,'BRL':5.5,'NZD':1.8,'UGX':4200,'XOF':600,'FOK':7}
@@ -31,7 +31,21 @@ try:
             now=int(time.time())
             route.fulfill(status=200,content_type='application/json',headers={'Access-Control-Allow-Origin':'*'},body=json.dumps({'result':'success','base_code':'USD','rates':fx_rates,'time_last_update_unix':now-3600,'time_next_update_unix':now+82800}))
         page.route(fx_url,mock_rates)
+        unexpected_requests=[]
+        page.context.on('request',lambda request: unexpected_requests.append(request.url) if request.url.startswith(('http://','https://')) and not request.url.startswith(base) and request.url!=fx_url else None)
+        # Simulate an old installed app with stale HTML without executing old ad code.
+        page.goto(base+'ads.txt')
+        old_cache='habari-professional-20261223-accuracy-v3'
+        page.evaluate("""async key => {
+            const cache=await caches.open(key);
+            await cache.put('/',new Response('old advertising cache'));
+        }""",old_cache)
         page.goto(base)
+        page.evaluate('navigator.serviceWorker.ready')
+        page.wait_for_function('navigator.serviceWorker.controller !== null')
+        assert old_cache not in page.evaluate('caches.keys()')
+        assert page.locator('meta[name="monetag"]').count()==0
+        assert page.locator('script:not([src])').count()==0
         for asset in ['favicon.svg','favicon.png','favicon.ico','apple-touch-icon.png']:
             response=page.request.get(base+asset)
             assert response.status==200,asset
@@ -302,10 +316,14 @@ try:
         page.evaluate('navigator.serviceWorker.ready')
         page.wait_for_function('navigator.serviceWorker.controller !== null')
         page.context.set_offline(True)
+        page.goto(base)
+        assert page.locator('.tool-card').count()==34
+        assert page.locator('script:not([src]), meta[name="monetag"]').count()==0
         page.goto(base+'fuel-cost-calculator.html')
         assert page.locator('[data-key="cost"]').inner_text()=='$40.63'
         page.context.set_offline(False)
         assert not errors,errors
+        assert not unexpected_requests,unexpected_requests
         browser.close()
         print('Browser smoke passed: 34 calculators + legacy discount URL, search, calculate/reset/validation, copy results, keyboard search, scroll-to-top, mobile overflow, no JS errors.')
 finally:

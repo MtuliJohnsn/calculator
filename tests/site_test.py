@@ -126,19 +126,25 @@ class SiteTest(unittest.TestCase):
             if p.forms:
                 self.assertIn('class="result-placeholder"',html,name)
                 self.assertIn('class="card calculator-input"',html,name)
-    def test_authorized_monetag_placement_and_verification_preserved(self):
-        # Preserve the explicitly approved homepage placement, not arbitrary inline loaders.
-        loader = "(function(s){s.dataset.zone='12549691',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))"
-        html=(ROOT/'index.html').read_text()
-        self.assertIn('name="monetag" content="f589f245eb7067eec27dc30be81d38bb"',html)
+    def test_google_only_without_ad_scripts_or_push_ads(self):
+        import re
+        forbidden = re.compile(r'monetag|propellerads|nap5k\.com|3nbf4\.com|quge5\.com|12549691|12549608|onclicka|popads\.net|adsterra|data-zone|dataset\.zone',re.I)
         for name,page in PAGES.items():
-            self.assertEqual(page.inline_scripts,[loader] if name=='index.html' else [],name)
+            self.assertEqual(page.inline_scripts,[],name)
             self.assertFalse(any(urlsplit(src).scheme or urlsplit(src).netloc for src in page.scripts),name)
-            self.assertNotIn('quge5.com',(ROOT/name).read_text(),name)
+        for path in [*ROOT.glob('*.htm*'),*ROOT.glob('*.js'),ROOT/'worker.mjs']:
+            source=path.read_text()
+            self.assertNotRegex(source,forbidden,str(path))
+            if path.suffix=='.js':
+                self.assertNotRegex(source,r'\bimportScripts\s*\(',str(path))
         privacy=(ROOT/'privacy.html').read_text()
-        for url in ['https://monetag.com/privacy/','https://monetag.com/cookies-policy/','https://monetag.com/opt-out/']:
-            self.assertIn(url,privacy)
-        self.assertIn('Monetag advertising',privacy)
+        self.assertIn('Google AdSense is the only advertising provider configured',privacy)
+        self.assertIn('https://policies.google.com/technologies/ads',privacy)
+        self.assertIn('https://adssettings.google.com',privacy)
+        self.assertIn('!/sw (2).js',(ROOT/'.assetsignore').read_text().splitlines())
+        self.assertIn('self.registration.unregister()',(ROOT/'sw (2).js').read_text())
+        self.assertIn('subscription.unsubscribe()',(ROOT/'service-worker.js').read_text())
+        self.assertIn('20270102-google-only-v4',(ROOT/'service-worker.js').read_text())
     def test_pwa_assets_and_guides(self):
         import json
         manifest=json.loads((ROOT/'manifest.webmanifest').read_text())

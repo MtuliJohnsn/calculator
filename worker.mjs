@@ -19,7 +19,14 @@ export default {
       url.pathname = "/index.html";
       return secure(await env.ASSETS.fetch(new Request(url, request)));
     }
-    return secure(await env.ASSETS.fetch(request));
+    // Always revalidate worker scripts so existing browsers can retire old ads.
+    const assetResponse = await env.ASSETS.fetch(request);
+    if (url.pathname === "/service-worker.js" || ["/sw%20(2).js", "/sw%20%282%29.js"].includes(url.pathname)) {
+      const headers = new Headers(assetResponse.headers);
+      headers.set("Cache-Control", "no-store");
+      return secure(new Response(assetResponse.body,{status:assetResponse.status,statusText:assetResponse.statusText,headers}));
+    }
+    return secure(assetResponse);
   }
 };
 
