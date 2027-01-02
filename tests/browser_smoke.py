@@ -98,7 +98,7 @@ try:
         page.locator('.back-to-top').click()
         page.wait_for_function('window.scrollY === 0')
         assert page.locator('header a[href="https://habari.uk"]').count()==0
-        assert page.locator('footer a[href="https://habari.uk"]').count()==1
+        assert page.locator('footer a[href="https://habari.uk"]').count()==0
         if os.environ.get('SCREENSHOT_DIR'):
             page.screenshot(path=str(Path(os.environ['SCREENSHOT_DIR'])/'home.png'),full_page=True)
         for path in paths+['discount-calculator.htm']:

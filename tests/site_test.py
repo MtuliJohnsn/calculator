@@ -121,7 +121,8 @@ class SiteTest(unittest.TestCase):
             header=html.split('<header>',1)[1].split('</header>',1)[0]
             footer=html.split('<footer>',1)[1].split('</footer>',1)[0]
             self.assertNotIn('https://habari.uk',header,name)
-            self.assertEqual(footer.count('href="https://habari.uk"'),1,name)
+            self.assertNotIn('href="https://habari.uk"',footer,name)
+            self.assertNotRegex(html,r"""https?://(?:www\.)?habari\.uk(?:[/?#"']|$)""",name)
             self.assertNotIn('>All calculators</a>',html,name)
             if p.forms:
                 self.assertIn('class="result-placeholder"',html,name)
